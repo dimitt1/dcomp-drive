@@ -130,14 +130,22 @@ class DriveClient:
         except (ValueError, ValidationError) as exc:
             raise ClientError("Resposta inválida do controlador.") from exc
 
-    async def mkdir(self, path: str, *, parents: bool = True) -> FileMetadataResponse:
+    async def mkdir(
+        self,
+        path: str,
+        *,
+        parents: bool = True,
+        replication_target: int | None = None,
+    ) -> FileMetadataResponse:
         return await self._control(
             "POST",
             "/dirs",
             FileMetadataResponse,
-            json=DirectoryCreateRequest(path=path, parents=parents).model_dump(
-                mode="json"
-            ),
+            json=DirectoryCreateRequest(
+                path=path,
+                parents=parents,
+                replication_target=replication_target,
+            ).model_dump(mode="json"),
         )
 
     async def ls(self, path: str = "/") -> DirectoryListResponse:

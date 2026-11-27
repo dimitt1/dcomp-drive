@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncGenerator
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -80,6 +80,22 @@ async def init_db() -> None:
     engine = get_engine()
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # Garante evolução sem perda em volumes PostgreSQL criados antes destas colunas
+        await conn.execute(
+            text(
+                "ALTER TABLE entries ADD COLUMN IF NOT EXISTS "
+                "has_custom_replication BOOLEAN NOT NULL DEFAULT FALSE"
+            )
+        )
+        await conn.execute(
+            text("ALTER TABLE entries ADD COLUMN IF NOT EXISTS target_path VARCHAR(1024)")
+        )
+        await conn.execute(
+            text(
+                "ALTER TABLE entries ADD COLUMN IF NOT EXISTS "
+                "replaces_entry_id UUID REFERENCES entries(entry_id) ON DELETE SET NULL"
+            )
+        )
 
     session_factory = get_session_factory()
     async with session_factory() as session:

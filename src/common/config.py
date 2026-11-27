@@ -54,6 +54,11 @@ class Settings(BaseSettings):
     disk_usage_limit_pct: float = Field(default=90.0, gt=0.0, le=100.0)
     placement_policy: str = Field(default="free_space")
     max_concurrent_replications: int = Field(default=4, ge=1)
+    replication_timeout_sec: float = Field(
+        default=120.0,
+        gt=0.0,
+        description="Timeout HTTP em segundos para cópia nó-a-nó na re-replicação",
+    )
     monitor_interval_sec: int = Field(default=5, ge=1)
 
     # Conexões

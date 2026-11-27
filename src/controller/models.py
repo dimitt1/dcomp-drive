@@ -116,11 +116,19 @@ class Entry(Base):
     size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     file_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     replication_target: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    has_custom_replication: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_encrypted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     status: Mapped[str] = mapped_column(
         String(32),
         nullable=False,
         default=EntryStatus.WRITING.value,
+        index=True,
+    )
+    target_path: Mapped[Optional[str]] = mapped_column(String(1024), nullable=True, index=True)
+    replaces_entry_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("entries.entry_id", ondelete="SET NULL"),
+        nullable=True,
         index=True,
     )
     lease_expires_at: Mapped[Optional[datetime]] = mapped_column(

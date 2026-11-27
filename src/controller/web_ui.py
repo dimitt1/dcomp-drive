@@ -59,7 +59,7 @@ async def ui_list_all_entries(
             .selectinload(Block.replicas)
             .selectinload(BlockReplica.node)
         )
-        .where(Entry.path != "/")
+        .where(Entry.path != "/", ~Entry.path.like("/.__staging__/%"))
         .order_by(Entry.is_dir.desc(), Entry.path.asc())
     )
     entries = (await db.execute(stmt)).scalars().all()

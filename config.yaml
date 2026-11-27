@@ -18,6 +18,7 @@ lease_cleanup_interval_sec: 15
 disk_usage_limit_pct: 90.0
 placement_policy: "free_space"
 max_concurrent_replications: 4
+replication_timeout_sec: 120.0
 monitor_interval_sec: 5
 
 database_url: "postgresql+asyncpg://dcomp:dcomp@postgres:5432/dcomp_drive"

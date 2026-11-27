@@ -184,6 +184,11 @@ class DirectoryCreateRequest(BaseModel):
 
     path: str = Field(..., min_length=1, description="Caminho absoluto do diretório")
     parents: bool = Field(default=True, description="Cria diretórios pais automaticamente se não existirem")
+    replication_target: Optional[int] = Field(
+        default=None,
+        ge=1,
+        description="Nível N de replicação padrão herdado pelos arquivos criados neste diretório",
+    )
 
 
 class EntrySummaryResponse(BaseModel):

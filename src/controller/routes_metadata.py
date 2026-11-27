@@ -5,11 +5,11 @@ from __future__ import annotations
 import posixpath
 from datetime import datetime, timedelta, timezone
 from typing import Optional
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -53,6 +53,9 @@ router = APIRouter(tags=["Metadata & Files"])
 # =====================================================================
 
 
+STAGING_PREFIX = "/.__staging__"
+
+
 def normalize_path(raw_path: str) -> str:
     """Normaliza um caminho absoluto POSIX e valida contra path traversal."""
     if not raw_path or "\x00" in raw_path:
@@ -75,7 +78,23 @@ def normalize_path(raw_path: str) -> str:
     normalized = posixpath.normpath(cleaned)
     if not normalized.startswith("/"):
         normalized = "/" + normalized
+
+    if normalized == STAGING_PREFIX or normalized.startswith(f"{STAGING_PREFIX}/"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"O caminho '{STAGING_PREFIX}' é reservado internamente pelo controlador.",
+        )
     return normalized
+
+
+def escape_like_prefix(normalized_path: str) -> str:
+    """Escapa metacaracteres SQL LIKE ('\\', '%', '_') para buscas exatas de subárvore."""
+    escaped = (
+        normalized_path.replace("\\", "\\\\")
+        .replace("%", "\\%")
+        .replace("_", "\\_")
+    )
+    return f"{escaped}/%"
 
 
 def get_parent_path(normalized_path: str) -> str:
@@ -93,30 +112,47 @@ def get_entry_name(normalized_path: str) -> str:
     return posixpath.basename(normalized_path)
 
 
+async def _resolve_inherited_replication(
+    db: AsyncSession,
+    parent_path: str,
+    default_target: int,
+) -> tuple[int, bool]:
+    """Determina o fator de replicação herdado do diretório pai quando customizado (RF3)."""
+    stmt = select(Entry).where(Entry.path == parent_path)
+    parent_entry = (await db.execute(stmt)).scalar_one_or_none()
+    if parent_entry is not None and parent_entry.is_dir and parent_entry.has_custom_replication:
+        return parent_entry.replication_target, True
+    return default_target, False
+
+
 async def ensure_parent_directories(
     db: AsyncSession,
     parent_path: str,
     replication_target: int,
     allow_auto_create: bool = True,
 ) -> None:
-    """Garante que toda a cadeia de diretórios pais exista até `parent_path`."""
+    """Garante que toda a cadeia de diretórios pais exista até `parent_path`, preservando herança de N."""
+    stmt_root = select(Entry).where(Entry.path == "/")
+    root = (await db.execute(stmt_root)).scalar_one_or_none()
+    if root is None:
+        root = Entry(
+            path="/",
+            parent_path="/",
+            is_dir=True,
+            size_bytes=0,
+            replication_target=replication_target,
+            has_custom_replication=False,
+            is_encrypted=False,
+            status=EntryStatus.DIRECTORY.value,
+        )
+        db.add(root)
+        await db.flush()
+
     if parent_path == "/":
-        stmt_root = select(Entry).where(Entry.path == "/")
-        root = (await db.execute(stmt_root)).scalar_one_or_none()
-        if root is None:
-            db.add(
-                Entry(
-                    path="/",
-                    parent_path="/",
-                    is_dir=True,
-                    size_bytes=0,
-                    replication_target=replication_target,
-                    is_encrypted=False,
-                    status=EntryStatus.DIRECTORY.value,
-                )
-            )
-            await db.flush()
         return
+
+    inherited_n = root.replication_target if root.has_custom_replication else replication_target
+    inherited_custom = bool(root.has_custom_replication)
 
     segments = [seg for seg in parent_path.split("/") if seg]
     current = ""
@@ -131,6 +167,9 @@ async def ensure_parent_directories(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=f"O caminho pai '{current}' já existe e é um arquivo, não um diretório.",
                 )
+            if existing.has_custom_replication:
+                inherited_n = existing.replication_target
+                inherited_custom = True
         else:
             if not allow_auto_create:
                 raise HTTPException(
@@ -142,7 +181,8 @@ async def ensure_parent_directories(
                 parent_path=prev,
                 is_dir=True,
                 size_bytes=0,
-                replication_target=replication_target,
+                replication_target=inherited_n,
+                has_custom_replication=inherited_custom,
                 is_encrypted=False,
                 status=EntryStatus.DIRECTORY.value,
             )
@@ -392,7 +432,6 @@ async def allocate_file(
         )
 
     parent_path = get_parent_path(path)
-    target_n = request.replication_target or settings.replication_factor
 
     # Valida a lista de blocos e seus tamanhos
     sorted_req_blocks = sorted(request.blocks, key=lambda b: b.block_index)
@@ -422,10 +461,17 @@ async def allocate_file(
             detail=f"Soma dos tamanhos dos blocos ({total_blocks_bytes}) difere de size_bytes ({request.size_bytes}).",
         )
 
-    # Garante que os diretórios pais existam
-    await ensure_parent_directories(db, parent_path, target_n, allow_auto_create=True)
+    # Garante que os diretórios pais existam e resolve o fator de replicação efetivo (RF3)
+    await ensure_parent_directories(db, parent_path, settings.replication_factor, allow_auto_create=True)
+    if request.replication_target is not None:
+        target_n = request.replication_target
+        has_custom_rep = True
+    else:
+        target_n, has_custom_rep = await _resolve_inherited_replication(
+            db, parent_path, settings.replication_factor
+        )
 
-    # Verifica se já existe entrada no mesmo path (Controle de Concorrência RF8)
+    # Verifica se já existe entrada no mesmo path ou sobrescrita ativa em staging (Controle de Concorrência RF8)
     stmt_existing = (
         select(Entry)
         .options(
@@ -447,22 +493,37 @@ async def allocate_file(
                 detail=f"Já existe um diretório no caminho '{path}'.",
             )
         lease_exp = _ensure_aware(existing_entry.lease_expires_at)
-        if (
-            existing_entry.status == EntryStatus.WRITING.value
-            and lease_exp is not None
-            and lease_exp > now
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=(
-                    f"Conflito de concorrência (RF8): o arquivo '{path}' está sendo gravado "
-                    f"por outro cliente (lease ativo até {lease_exp.isoformat()})."
-                ),
-            )
-        # Sobrescrita de arquivo já finalizado: agenda remoção dos blocos antigos
-        old_replicas_to_delete = _collect_physical_replicas(existing_entry)
-        await db.execute(delete(Block).where(Block.entry_id == existing_entry.entry_id))
-        await db.flush()
+        if existing_entry.status == EntryStatus.WRITING.value:
+            if lease_exp is not None and lease_exp > now:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        f"Conflito de concorrência (RF8): o arquivo '{path}' está sendo gravado "
+                        f"por outro cliente (lease ativo até {lease_exp.isoformat()})."
+                    ),
+                )
+            # Lease expirado residual sem versão anterior confirmada: limpa entrada incompleta
+            old_replicas_to_delete = _collect_physical_replicas(existing_entry)
+            await db.delete(existing_entry)
+            await db.flush()
+            existing_entry = None
+
+    stmt_active_staging = select(Entry).where(
+        Entry.target_path == path,
+        Entry.status == EntryStatus.WRITING.value,
+        Entry.lease_expires_at.is_not(None),
+        Entry.lease_expires_at > now,
+    )
+    active_staging = (await db.execute(stmt_active_staging)).scalar_one_or_none()
+    if active_staging is not None:
+        staging_exp = _ensure_aware(active_staging.lease_expires_at)
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Conflito de concorrência (RF8): o arquivo '{path}' está sendo sobrescrito "
+                f"por outro cliente (lease ativo até {staging_exp.isoformat() if staging_exp else ''})."
+            ),
+        )
 
     # Seleciona discos candidatos e aloca N destinos para cada bloco
     candidates = await get_eligible_disks(db, settings)
@@ -499,23 +560,38 @@ async def allocate_file(
     lease_expires = now + timedelta(seconds=settings.lease_timeout_sec)
 
     if existing_entry is not None:
-        entry = existing_entry
-        entry.parent_path = parent_path
-        entry.size_bytes = request.size_bytes
-        entry.file_hash = request.file_hash
-        entry.replication_target = target_n
-        entry.is_encrypted = request.is_encrypted
-        entry.status = EntryStatus.WRITING.value
-        entry.lease_expires_at = lease_expires
-        entry.updated_at = now
-    else:
+        # Sobrescrita segura (staging): preserva a versão confirmada anterior intacta até o /files/commit
+        staging_id = uuid4()
         entry = Entry(
-            path=path,
-            parent_path=parent_path,
+            entry_id=staging_id,
+            path=f"{STAGING_PREFIX}/{staging_id}",
+            parent_path=STAGING_PREFIX,
+            target_path=path,
+            replaces_entry_id=existing_entry.entry_id,
             is_dir=False,
             size_bytes=request.size_bytes,
             file_hash=request.file_hash,
             replication_target=target_n,
+            has_custom_replication=has_custom_rep,
+            is_encrypted=request.is_encrypted,
+            status=EntryStatus.WRITING.value,
+            lease_expires_at=lease_expires,
+            created_at=now,
+            updated_at=now,
+        )
+        db.add(entry)
+        await db.flush()
+    else:
+        entry = Entry(
+            path=path,
+            parent_path=parent_path,
+            target_path=None,
+            replaces_entry_id=None,
+            is_dir=False,
+            size_bytes=request.size_bytes,
+            file_hash=request.file_hash,
+            replication_target=target_n,
+            has_custom_replication=has_custom_rep,
             is_encrypted=request.is_encrypted,
             status=EntryStatus.WRITING.value,
             lease_expires_at=lease_expires,
@@ -571,7 +647,7 @@ async def allocate_file(
     logger.info(
         "file_allocated",
         entry_id=str(entry.entry_id),
-        path=entry.path,
+        path=path,
         size_bytes=entry.size_bytes,
         blocks_count=len(allocated_blocks_resp),
         replication_target=target_n,
@@ -581,7 +657,7 @@ async def allocate_file(
 
     return FileAllocateResponse(
         entry_id=entry.entry_id,
-        path=entry.path,
+        path=path,
         status=EntryStatus.WRITING,
         replication_target=target_n,
         write_quorum=effective_quorum,
@@ -703,12 +779,54 @@ async def commit_file(
         entry.status = EntryStatus.HEALTHY.value
         msg = f"Arquivo confirmado e íntegro (HEALTHY) com N={entry.replication_target} réplicas por bloco."
 
+    final_path = entry.target_path or entry.path
+    old_replicas_to_delete: list[tuple[UUID, str, str]] = []
+
+    if entry.target_path is not None:
+        # Promove atomicamente a nova versão (staging) e descarta os blocos da versão anterior
+        conds = [Entry.path == final_path]
+        if entry.replaces_entry_id is not None:
+            conds.append(Entry.entry_id == entry.replaces_entry_id)
+        stmt_old = (
+            select(Entry)
+            .options(
+                selectinload(Entry.blocks)
+                .selectinload(Block.replicas)
+                .selectinload(BlockReplica.node)
+            )
+            .where(Entry.entry_id != entry.entry_id, or_(*conds))
+        )
+        old_entries = (await db.execute(stmt_old)).scalars().all()
+        for old_ent in old_entries:
+            if old_ent.is_dir:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"Conflito no commit: o destino '{final_path}' tornou-se um diretório.",
+                )
+            old_replicas_to_delete.extend(_collect_physical_replicas(old_ent))
+            await db.delete(old_ent)
+        if old_entries:
+            await db.flush()
+
+        final_parent = get_parent_path(final_path)
+        await ensure_parent_directories(
+            db,
+            parent_path=final_parent,
+            replication_target=settings.replication_factor,
+            allow_auto_create=True,
+        )
+        entry.path = final_path
+        entry.parent_path = final_parent
+        entry.target_path = None
+        entry.replaces_entry_id = None
+
     entry.lease_expires_at = None
     entry.updated_at = now
     await db.commit()
 
-    if unconfirmed_to_cleanup:
-        background_tasks.add_task(delete_physical_replicas_on_nodes, unconfirmed_to_cleanup)
+    cleanup_all = unconfirmed_to_cleanup + old_replicas_to_delete
+    if cleanup_all:
+        background_tasks.add_task(delete_physical_replicas_on_nodes, cleanup_all)
 
     logger.info(
         "file_committed",
@@ -810,6 +928,12 @@ async def create_directory(
     existing = (await db.execute(stmt_existing)).scalar_one_or_none()
     if existing is not None:
         if existing.is_dir:
+            if request.replication_target is not None:
+                existing.replication_target = request.replication_target
+                existing.has_custom_replication = True
+                existing.updated_at = utc_now()
+                await db.commit()
+                await db.refresh(existing)
             return build_file_metadata_response(existing)
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -824,13 +948,22 @@ async def create_directory(
         allow_auto_create=request.parents,
     )
 
+    if request.replication_target is not None:
+        dir_n = request.replication_target
+        dir_custom = True
+    else:
+        dir_n, dir_custom = await _resolve_inherited_replication(
+            db, parent_path, settings.replication_factor
+        )
+
     now = utc_now()
     new_dir = Entry(
         path=norm_path,
         parent_path=parent_path,
         is_dir=True,
         size_bytes=0,
-        replication_target=settings.replication_factor,
+        replication_target=dir_n,
+        has_custom_replication=dir_custom,
         is_encrypted=False,
         status=EntryStatus.DIRECTORY.value,
         created_at=now,
@@ -965,7 +1098,7 @@ async def delete_entry(
 
     now = utc_now()
     if target.is_dir:
-        prefix = f"{norm_path}/%"
+        prefix = escape_like_prefix(norm_path)
         stmt_descendants = (
             select(Entry)
             .options(
@@ -973,7 +1106,7 @@ async def delete_entry(
                 .selectinload(Block.replicas)
                 .selectinload(BlockReplica.node)
             )
-            .where(or_(Entry.path == norm_path, Entry.path.like(prefix)))
+            .where(or_(Entry.path == norm_path, Entry.path.like(prefix, escape="\\")))
         )
         entries_to_delete = list((await db.execute(stmt_descendants)).scalars().all())
         if len(entries_to_delete) > 1 and not recursive:
@@ -981,10 +1114,15 @@ async def delete_entry(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"O diretório '{norm_path}' não está vazio (use recursive=true para remover).",
             )
+        staging_filter = or_(
+            Entry.target_path == norm_path,
+            Entry.target_path.like(prefix, escape="\\"),
+        )
     else:
         entries_to_delete = [target]
+        staging_filter = Entry.target_path == norm_path
 
-    # Verifica se algum arquivo sendo removido possui lease de escrita ativo
+    # Verifica se algum arquivo sendo removido (ou sobrescrita em staging) possui lease de escrita ativo
     for ent in entries_to_delete:
         lease_exp = _ensure_aware(ent.lease_expires_at)
         if ent.status == EntryStatus.WRITING.value and lease_exp is not None and lease_exp > now:
@@ -992,6 +1130,22 @@ async def delete_entry(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"Não é possível remover '{ent.path}' pois há uma escrita em andamento (lease ativo).",
             )
+
+    stmt_active_staging = select(Entry).where(
+        Entry.status == EntryStatus.WRITING.value,
+        Entry.lease_expires_at.is_not(None),
+        Entry.lease_expires_at > now,
+        staging_filter,
+    )
+    staging_conflict = (await db.execute(stmt_active_staging)).scalars().first()
+    if staging_conflict is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Não é possível remover '{norm_path}' pois '{staging_conflict.target_path}' "
+                "possui uma sobrescrita em andamento (lease ativo)."
+            ),
+        )
 
     physical_replicas: list[tuple[UUID, str, str]] = []
     for ent in entries_to_delete:
@@ -1086,6 +1240,40 @@ async def move_entry(
             detail=f"O arquivo '{src_path}' está em escrita ativa (WRITING) e não pode ser movido.",
         )
 
+    descendants: list[Entry] = []
+    src_prefix = escape_like_prefix(src_path)
+    dst_prefix = escape_like_prefix(dst_path)
+    if src_entry.is_dir:
+        stmt_children = select(Entry).where(Entry.path.like(src_prefix, escape="\\"))
+        descendants = list((await db.execute(stmt_children)).scalars().all())
+        for child in descendants:
+            child_lease = _ensure_aware(child.lease_expires_at)
+            if child.status == EntryStatus.WRITING.value and child_lease is not None and child_lease > now:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        f"Não é possível mover o diretório '{src_path}' pois o arquivo filho "
+                        f"'{child.path}' está em escrita ativa (lease ativo)."
+                    ),
+                )
+
+    stmt_staging_move = select(Entry).where(
+        Entry.status == EntryStatus.WRITING.value,
+        Entry.lease_expires_at.is_not(None),
+        Entry.lease_expires_at > now,
+        or_(
+            Entry.target_path == src_path,
+            Entry.target_path.like(src_prefix, escape="\\"),
+            Entry.target_path == dst_path,
+            Entry.target_path.like(dst_prefix, escape="\\"),
+        ),
+    )
+    if (await db.execute(stmt_staging_move)).scalars().first() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Conflito de concorrência (RF8): há escrita/sobrescrita ativa envolvendo '{src_path}' ou '{dst_path}'.",
+        )
+
     stmt_dst = (
         select(Entry)
         .options(
@@ -1129,9 +1317,6 @@ async def move_entry(
     )
 
     if src_entry.is_dir:
-        prefix = f"{src_path}/%"
-        stmt_children = select(Entry).where(Entry.path.like(prefix))
-        descendants = (await db.execute(stmt_children)).scalars().all()
         for child in descendants:
             suffix = child.path[len(src_path) :]
             new_child_path = f"{dst_path}{suffix}"
@@ -1181,9 +1366,10 @@ async def _replicate_corrupted_block_background(
         "target_disk_id": target_disk_id,
         "expected_hash": expected_hash,
     }
+    settings = get_settings()
     success = False
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=settings.replication_timeout_sec) as client:
             resp = await client.post(replicate_url, json=payload)
             if resp.status_code in (200, 201):
                 success = True
@@ -1294,15 +1480,18 @@ async def report_block_corruption(
             [(block.block_id, corrupted_disk_id, corrupted_host_url)],
         )
 
-    # Identifica réplicas íntegras restantes em nós vivos
-    healthy_replicas = [
-        r
-        for r in block.replicas
-        if r.disk_id != corrupted_disk_id
-        and r.status == ReplicaStatus.VERIFIED.value
-        and r.node is not None
-        and r.node.status == NodeStatus.ALIVE.value
-    ]
+    # Identifica réplicas íntegras restantes em nós legíveis (ALIVE ou DRAINING, priorizando ALIVE)
+    healthy_replicas = sorted(
+        [
+            r
+            for r in block.replicas
+            if r.disk_id != corrupted_disk_id
+            and r.status == ReplicaStatus.VERIFIED.value
+            and r.node is not None
+            and r.node.status in (NodeStatus.ALIVE.value, NodeStatus.DRAINING.value)
+        ],
+        key=lambda r: (0 if r.node and r.node.status == NodeStatus.ALIVE.value else 1, r.node_id),
+    )
 
     entry = block.entry
     re_replication_triggered = False
@@ -1349,19 +1538,29 @@ async def report_block_corruption(
     excluded_disks = {r.disk_id for r in block.replicas if r.disk_id != corrupted_disk_id}
     excluded_disks.add(corrupted_disk_id)
 
-    candidates = await get_eligible_disks(db, settings)
-    try:
-        replacement_targets, _ = select_targets_for_block(
-            candidates=candidates,
-            block_size_bytes=block.size_bytes,
-            replication_target=1,
-            settings=settings,
-            excluded_node_ids=excluded_nodes,
-            excluded_machine_ids=excluded_machines,
-            excluded_disk_ids=excluded_disks,
-        )
-    except InsufficientStorageNodesError:
-        replacement_targets = []
+    stmt_active_copying = (
+        select(func.count())
+        .select_from(BlockReplica)
+        .where(BlockReplica.status == ReplicaStatus.COPYING.value)
+    )
+    active_copying = (await db.execute(stmt_active_copying)).scalar_one() or 0
+    has_replication_slot = active_copying < settings.max_concurrent_replications
+
+    replacement_targets = []
+    if has_replication_slot:
+        candidates = await get_eligible_disks(db, settings)
+        try:
+            replacement_targets, _ = select_targets_for_block(
+                candidates=candidates,
+                block_size_bytes=block.size_bytes,
+                replication_target=1,
+                settings=settings,
+                excluded_node_ids=excluded_nodes,
+                excluded_machine_ids=excluded_machines,
+                excluded_disk_ids=excluded_disks,
+            )
+        except InsufficientStorageNodesError:
+            replacement_targets = []
 
     if replacement_targets:
         new_target = replacement_targets[0]

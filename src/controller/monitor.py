@@ -9,9 +9,9 @@ from typing import Any
 from uuid import UUID
 
 import httpx
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import joinedload, lazyload, selectinload
 
 from src.common.config import Settings, get_settings
 from src.common.logger import get_logger
@@ -154,6 +154,66 @@ async def detect_node_failures(
     }
 
 
+async def cleanup_orphaned_copying_replicas(
+    db: AsyncSession,
+) -> list[tuple[UUID, str, str]]:
+    """Remove réplicas presas em estado `COPYING` após queda/reinício do Controlador (RF5, RF10).
+
+    Sem esta limpeza no startup, réplicas `COPYING` órfãs consumiriam permanentemente slots
+    de `max_concurrent_replications` e bloqueariam novas tentativas de recuperação dos blocos.
+    """
+    now = utc_now()
+    stmt_copying = (
+        select(BlockReplica)
+        .options(
+            selectinload(BlockReplica.node),
+            selectinload(BlockReplica.block),
+        )
+        .where(BlockReplica.status == ReplicaStatus.COPYING.value)
+    )
+    orphaned_replicas = (await db.execute(stmt_copying)).scalars().all()
+    if not orphaned_replicas:
+        return []
+
+    physical_to_delete: list[tuple[UUID, str, str]] = []
+    affected_entry_ids: set[UUID] = set()
+
+    for rep in orphaned_replicas:
+        if rep.node is not None and rep.node.host_url:
+            physical_to_delete.append((rep.block_id, rep.disk_id, rep.node.host_url))
+        if rep.block is not None:
+            affected_entry_ids.add(rep.block.entry_id)
+        await db.delete(rep)
+
+    await db.flush()
+
+    if affected_entry_ids:
+        stmt_entries = (
+            select(Entry)
+            .options(
+                selectinload(Entry.blocks)
+                .selectinload(Block.replicas)
+                .selectinload(BlockReplica.node)
+            )
+            .where(Entry.entry_id.in_(affected_entry_ids))
+        )
+        entries = (await db.execute(stmt_entries)).scalars().all()
+        for entry in entries:
+            if not entry.is_dir and entry.status != EntryStatus.WRITING.value:
+                # Força reavaliação limpa sem herdar RECOVERING órfão
+                entry.status = EntryStatus.SUB_REPLICATED.value
+                entry.status = evaluate_entry_health(entry).value
+                entry.updated_at = now
+
+    await db.commit()
+    logger.warning(
+        "orphaned_copying_replicas_cleaned",
+        cleaned_replicas_count=len(orphaned_replicas),
+        affected_entries_count=len(affected_entry_ids),
+    )
+    return physical_to_delete
+
+
 async def schedule_re_replications(
     db: AsyncSession,
     settings: Settings | None = None,
@@ -177,22 +237,53 @@ async def schedule_re_replications(
     active_copying = (await db.execute(stmt_active)).scalar_one() or 0
     available_slots = max(0, cfg.max_concurrent_replications - active_copying)
 
+    # Filtra diretamente no PostgreSQL apenas blocos sub-replicados ou com réplicas
+    # em estado não-VERIFIED / nós fora de ALIVE, evitando varredura O(N^2) em memória (E4, E7).
+    healthy_count_subq = (
+        select(func.count(BlockReplica.disk_id))
+        .join(StorageNode, StorageNode.node_id == BlockReplica.node_id)
+        .where(
+            BlockReplica.block_id == Block.block_id,
+            BlockReplica.status == ReplicaStatus.VERIFIED.value,
+            StorageNode.status.in_([NodeStatus.ALIVE.value, NodeStatus.SUSPECT.value]),
+        )
+        .correlate(Block)
+        .scalar_subquery()
+    )
+    has_attention_replica_subq = (
+        exists(
+            select(1)
+            .select_from(BlockReplica)
+            .outerjoin(StorageNode, StorageNode.node_id == BlockReplica.node_id)
+            .where(
+                BlockReplica.block_id == Block.block_id,
+                or_(
+                    BlockReplica.status != ReplicaStatus.VERIFIED.value,
+                    StorageNode.node_id.is_(None),
+                    StorageNode.status != NodeStatus.ALIVE.value,
+                ),
+            )
+        )
+        .correlate(Block)
+    )
+
     stmt_blocks = (
         select(Block)
         .join(Entry, Block.entry_id == Entry.entry_id)
         .options(
-            selectinload(Block.entry)
-            .selectinload(Entry.blocks)
-            .selectinload(Block.replicas)
-            .selectinload(BlockReplica.node),
+            joinedload(Block.entry).lazyload(Entry.blocks),
             selectinload(Block.replicas).selectinload(BlockReplica.node),
         )
         .where(
             Entry.is_dir.is_(False),
             Entry.status != EntryStatus.WRITING.value,
+            or_(
+                healthy_count_subq < Entry.replication_target,
+                has_attention_replica_subq,
+            ),
         )
     )
-    all_blocks = (await db.execute(stmt_blocks)).scalars().all()
+    all_blocks = (await db.execute(stmt_blocks)).scalars().unique().all()
 
     obsolete_draining_to_delete: list[tuple[UUID, str, str]] = []
     prioritized_candidates: list[
@@ -419,8 +510,10 @@ async def execute_replication_order(
     order: ReplicationOrder,
     session_factory: async_sessionmaker[AsyncSession] | None = None,
     http_client: httpx.AsyncClient | None = None,
+    settings: Settings | None = None,
 ) -> bool:
     """Executa uma ordem de transferência nó-a-nó (`POST /blocks/replicate`) e atualiza o banco."""
+    cfg = settings or get_settings()
     factory = session_factory or get_session_factory()
     replicate_url = f"{order.source_node_url.rstrip('/')}/blocks/replicate"
     payload = {
@@ -446,7 +539,7 @@ async def execute_replication_order(
                     response=resp.text,
                 )
         else:
-            async with httpx.AsyncClient(timeout=30.0) as client:
+            async with httpx.AsyncClient(timeout=cfg.replication_timeout_sec) as client:
                 resp = await client.post(replicate_url, json=payload)
                 success = resp.status_code in (200, 201)
                 if not success:
@@ -573,6 +666,7 @@ async def run_cluster_monitor_cycle(
                     order,
                     session_factory=factory,
                     http_client=http_client,
+                    settings=cfg,
                 )
 
         results = await asyncio.gather(*(_bounded_exec(o) for o in orders))

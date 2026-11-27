@@ -139,8 +139,12 @@ def mkdir(
     ctx: typer.Context,
     path: str,
     parents: Annotated[bool, typer.Option("--parents/--no-parents", "-p")] = True,
+    replicas: Annotated[
+        int | None,
+        typer.Option(min=1, help="Fator de replicação N padrão herdado pelo diretório."),
+    ] = None,
 ):
-    result = run(ctx, "mkdir", path, parents=parents)
+    result = run(ctx, "mkdir", path, parents=parents, replication_target=replicas)
     if not ctx.obj.json_output:
         console.print(f"Diretório: {result.path}", markup=False)
 
