@@ -166,10 +166,11 @@ docker compose exec controller python -m src.client cluster-status
 ```
 
 ### 6.2. Criar diretórios (`mkdir`)
-Cria diretórios na árvore de metadados (cria diretórios pais automaticamente por padrão com `--parents` / `-p`):
+Cria diretórios na árvore de metadados (cria diretórios pais automaticamente por padrão com `--parents` / `-p` e permite definir um fator de replicação $N$ herdado por subdiretórios e arquivos com `--replicas`):
 
 ```bash
 docker compose exec controller python -m src.client mkdir /projetos/2026/relatorios
+docker compose exec controller python -m src.client mkdir /projetos/criticos --replicas 4
 ```
 
 ### 6.3. Enviar arquivos (`put`) — Texto claro, replicação customizada e Criptografia AES-256-GCM
@@ -313,6 +314,7 @@ Todas as configurações ficam centralizadas em [config.yaml](./config.yaml) e p
 | `disk_usage_limit_pct` | `DISK_USAGE_LIMIT_PCT` | `90.0` | Percentual máximo de uso de disco para receber novas réplicas. |
 | `placement_policy` | `PLACEMENT_POLICY` | `"free_space"` | Política de posicionamento (`free_space`, `low_utilization`, `random`). |
 | `max_concurrent_replications` | `MAX_CONCURRENT_REPLICATIONS` | `4` | Limite global de cópias de re-replicação simultâneas. |
+| `replication_timeout_sec` | `REPLICATION_TIMEOUT_SEC` | `120.0` | Timeout HTTP (s) para transferências nó-a-nó na re-replicação. |
 | `monitor_interval_sec` | `MONITOR_INTERVAL_SEC` | `5` | Intervalo do ciclo do monitor de falhas e fila de re-replicação. |
 | `database_url` | `DATABASE_URL` | `postgresql+asyncpg://...` | URL de conexão assíncrona com o PostgreSQL. |
 | `controller_url` | `CONTROLLER_URL` | `http://controller:8000` | URL base do Controlador. |
@@ -321,7 +323,7 @@ Todas as configurações ficam centralizadas em [config.yaml](./config.yaml) e p
 
 ## 9. Executando a Suíte de Testes Automatizados
 
-O repositório conta com **70 testes automatizados** (`pytest` + `pytest-asyncio`) cobrindo chunking, criptografia, CLI, armazenamento atômico em disco, *scrubbing*, metadados, *leases* de concorrência, alocador, detecção de falhas `SUSPECT`/`DEAD`, fila priorizada de re-replicação, *drain*, reconciliação e integração completa cliente-controlador-nós:
+O repositório conta com **74 testes automatizados** (`pytest` + `pytest-asyncio`) cobrindo chunking, criptografia, CLI, armazenamento atômico em disco, *scrubbing*, metadados, sobrescrita atômica sem perda, *leases* de concorrência, alocador, detecção de falhas `SUSPECT`/`DEAD`, fila priorizada de re-replicação, limpeza de `COPYING` órfãos no startup, *drain*, reconciliação e integração completa cliente-controlador-nós:
 
 ### 9.1. Testes unitários que não dependem do PostgreSQL (Chunker, CLI e Storage Node)
 ```bash
@@ -352,11 +354,9 @@ dcomp-drive/
 ├── Dockerfile                               # Imagem Python 3.11-slim compartilhada pelos serviços
 ├── requirements.txt                         # Dependências Python do projeto
 ├── pytest.ini                               # Configuração do Pytest
-├── docs/                                    # Relatório Técnico da Parte 1 (LaTeX, PDF e seções)
-│   ├── relatorio_tecnico_parte1.tex         # Código-fonte LaTeX do Relatório Técnico completo
-│   ├── relatorio_tecnico_parte1.pdf         # PDF compilado do Relatório Técnico (7 páginas)
-│   ├── relatorio_integrante_2.md            # Rascunho: Posicionamento, Detecção de Falhas e Re-replicação
-│   └── relatorio_integrante_3.md            # Rascunho: Arquitetura do Plano de Dados e Storage Node
+├── docs/                                    # Relatório Técnico da Parte 1 (LaTeX e PDF)
+│   ├── relatorio_parte1.tex                 # Código-fonte LaTeX do Relatório Técnico completo
+│   └── relatorio_parte1.pdf                 # PDF compilado do Relatório Técnico (8 páginas)
 ├── src/
 │   ├── common/
 │   │   ├── config.py                        # Carregador Pydantic Settings + YAML

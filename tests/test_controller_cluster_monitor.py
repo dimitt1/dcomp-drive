@@ -23,6 +23,7 @@ from src.controller.database import (
 from src.controller.main import app
 from src.controller.models import Base, Block, BlockReplica, Entry, StorageNode, utc_now
 from src.controller.monitor import (
+    cleanup_orphaned_copying_replicas,
     detect_node_failures,
     run_cluster_monitor_cycle,
     schedule_re_replications,
@@ -528,5 +529,108 @@ async def test_drive_web_ui_and_monitor_endpoint(client: AsyncClient) -> None:
     data = cycle_res.json()
     assert "scheduled_replications" in data
     assert "completed_replications" in data
+
+
+@pytest.mark.asyncio
+async def test_startup_cleanup_of_orphaned_copying_replicas_unblocks_slots(
+    client: AsyncClient,
+) -> None:
+    """Garante que réplicas COPYING órfãs após reinício do controlador são limpas e re-agendadas (RF5, RF10)."""
+    total = 100 * 1024 * 1024
+    for i in range(1, 5):
+        await register_node_helper(
+            client,
+            f"node-{i}",
+            f"machine-{i}",
+            [
+                {
+                    "disk_id": f"node-{i}:disk-a",
+                    "mount_path": "/data/disk_a",
+                    "total_bytes": total,
+                    "used_bytes": i * 1024 * 1024,
+                    "is_active": True,
+                }
+            ],
+        )
+
+    payload = b"bloco_com_copying_orfao"
+    alloc = (
+        await client.post(
+            "/files/allocate",
+            json={
+                "path": "/orfao.bin",
+                "size_bytes": len(payload),
+                "file_hash": sha256_hex(payload),
+                "is_encrypted": False,
+                "replication_target": 3,
+                "blocks": [{"block_index": 0, "size_bytes": len(payload), "block_hash": sha256_hex(payload)}],
+            },
+        )
+    ).json()
+    blk = alloc["blocks"][0]
+    block_id = UUID(blk["block_id"])
+
+    # Confirma apenas 2 réplicas (W=2 < N=3 -> SUB_REPLICATED)
+    await client.post(
+        "/files/commit",
+        json={
+            "entry_id": alloc["entry_id"],
+            "confirmed_replicas": [
+                {"block_id": blk["block_id"], "node_id": "node-1", "disk_id": "node-1:disk-a"},
+                {"block_id": blk["block_id"], "node_id": "node-2", "disk_id": "node-2:disk-a"},
+            ],
+        },
+    )
+
+    # Simula uma réplica COPYING órfã deixada por queda anterior do controlador (travando max_concurrent_replications=1)
+    session_factory = get_session_factory()
+    async with session_factory() as session:
+        session.add(
+            BlockReplica(
+                block_id=block_id,
+                node_id="node-3",
+                disk_id="node-3:disk-a",
+                status=ReplicaStatus.COPYING.value,
+            )
+        )
+        entry = (await session.execute(select(Entry).where(Entry.path == "/orfao.bin"))).scalar_one()
+        entry.status = EntryStatus.RECOVERING.value
+        await session.commit()
+
+    settings = Settings(max_concurrent_replications=1, disk_usage_limit_pct=90.0)
+
+    # Antes da limpeza de startup, o slot está preso pela réplica COPYING órfã
+    async with session_factory() as session:
+        orders_blocked, _ = await schedule_re_replications(session, settings)
+        assert orders_blocked == []
+
+    # Executa a rotina de limpeza de startup do controlador
+    async with session_factory() as session:
+        orphans = await cleanup_orphaned_copying_replicas(session)
+    assert len(orphans) == 1
+    assert orphans[0][0] == block_id
+    assert orphans[0][1] == "node-3:disk-a"
+
+    # Agora o monitor reagenda e conclui normalmente a 3ª réplica até ficar HEALTHY!
+    class FakeHttpClient:
+        async def post(self, url: str, json: dict):
+            class Resp:
+                status_code = 201
+                text = "Created"
+
+            return Resp()
+
+    cycle = await run_cluster_monitor_cycle(
+        settings=settings,
+        session_factory=session_factory,
+        http_client=FakeHttpClient(),  # type: ignore[arg-type]
+    )
+    assert cycle["scheduled_replications"] == 1
+    assert cycle["completed_replications"] == 1
+
+    meta = (await client.get("/files/metadata", params={"path": "/orfao.bin"})).json()
+    assert meta["status"] == EntryStatus.HEALTHY.value
+    assert len(meta["blocks"][0]["replicas"]) == 3
+
 
 

@@ -399,3 +399,296 @@ async def test_move_file_overwrite_and_under_replicated_allocation(client: Async
     assert alloc2.status_code == 201
 
 
+@pytest.mark.asyncio
+async def test_safe_overwrite_preserves_previous_version_until_commit(client: AsyncClient) -> None:
+    """Garante que sobrescrita falha/expirada nunca apaga a versão confirmada anterior (RF8, RF10)."""
+    await register_five_nodes(client)
+
+    v1 = b"conteudo_importante_versao_1"
+    alloc_v1 = (
+        await client.post(
+            "/files/allocate",
+            json={
+                "path": "/seguro/contrato.pdf",
+                "size_bytes": len(v1),
+                "file_hash": sha256_hex(v1),
+                "is_encrypted": False,
+                "replication_target": 3,
+                "blocks": [{"block_index": 0, "size_bytes": len(v1), "block_hash": sha256_hex(v1)}],
+            },
+        )
+    ).json()
+    b_v1 = alloc_v1["blocks"][0]
+    commit_v1 = await client.post(
+        "/files/commit",
+        json={
+            "entry_id": alloc_v1["entry_id"],
+            "confirmed_replicas": [
+                {"block_id": b_v1["block_id"], "node_id": t["node_id"], "disk_id": t["disk_id"]}
+                for t in b_v1["targets"]
+            ],
+        },
+    )
+    assert commit_v1.status_code == 200
+    assert commit_v1.json()["status"] == EntryStatus.HEALTHY.value
+
+    # Inicia uma sobrescrita (v2), mas NÃO faz commit
+    v2_abortada = b"versao_2_incompleta_que_vai_expirar"
+    alloc_v2_fail = await client.post(
+        "/files/allocate",
+        json={
+            "path": "/seguro/contrato.pdf",
+            "size_bytes": len(v2_abortada),
+            "file_hash": sha256_hex(v2_abortada),
+            "is_encrypted": False,
+            "replication_target": 3,
+            "blocks": [{"block_index": 0, "size_bytes": len(v2_abortada), "block_hash": sha256_hex(v2_abortada)}],
+        },
+    )
+    assert alloc_v2_fail.status_code == 201
+    staging_id = alloc_v2_fail.json()["entry_id"]
+
+    # Outra tentativa simultânea de sobrescrita deve ser bloqueada com 409
+    conflict_resp = await client.post(
+        "/files/allocate",
+        json={
+            "path": "/seguro/contrato.pdf",
+            "size_bytes": len(v2_abortada),
+            "file_hash": sha256_hex(v2_abortada),
+            "is_encrypted": False,
+            "replication_target": 3,
+            "blocks": [{"block_index": 0, "size_bytes": len(v2_abortada), "block_hash": sha256_hex(v2_abortada)}],
+        },
+    )
+    assert conflict_resp.status_code == 409
+
+    # Enquanto v2 está em escrita, leitores continuam lendo v1 íntegra (sem leitura parcial!)
+    read_v1 = await client.get(
+        "/files/metadata",
+        params={"path": "/seguro/contrato.pdf", "for_read": True},
+    )
+    assert read_v1.status_code == 200
+    assert read_v1.json()["file_hash"] == sha256_hex(v1)
+    assert read_v1.json()["blocks"][0]["block_id"] == b_v1["block_id"]
+
+    # Simula expiração do lease da sobrescrita v2 abandonada
+    session_factory = get_session_factory()
+    async with session_factory() as session:
+        stmt = select(Entry).where(Entry.entry_id == staging_id)
+        staging_entry = (await session.execute(stmt)).scalar_one()
+        staging_entry.lease_expires_at = utc_now() - timedelta(seconds=10)
+        await session.commit()
+
+    # Após limpeza do lease expirado, v1 permanece 100% preservada!
+    meta_after_expire = await client.get(
+        "/files/metadata",
+        params={"path": "/seguro/contrato.pdf", "for_read": True},
+    )
+    assert meta_after_expire.status_code == 200
+    assert meta_after_expire.json()["file_hash"] == sha256_hex(v1)
+    assert not any(call[0] == b_v1["block_id"] for call in client.deleted_calls)  # type: ignore[attr-defined]
+
+    # Agora realiza uma sobrescrita v3 completa até o commit -> substitui v1 atomicamente e apaga blocos antigos
+    v3_ok = b"versao_3_confirmada_com_sucesso"
+    alloc_v3 = (
+        await client.post(
+            "/files/allocate",
+            json={
+                "path": "/seguro/contrato.pdf",
+                "size_bytes": len(v3_ok),
+                "file_hash": sha256_hex(v3_ok),
+                "is_encrypted": False,
+                "replication_target": 3,
+                "blocks": [{"block_index": 0, "size_bytes": len(v3_ok), "block_hash": sha256_hex(v3_ok)}],
+            },
+        )
+    ).json()
+    b_v3 = alloc_v3["blocks"][0]
+    commit_v3 = await client.post(
+        "/files/commit",
+        json={
+            "entry_id": alloc_v3["entry_id"],
+            "confirmed_replicas": [
+                {"block_id": b_v3["block_id"], "node_id": t["node_id"], "disk_id": t["disk_id"]}
+                for t in b_v3["targets"]
+            ],
+        },
+    )
+    assert commit_v3.status_code == 200
+    assert commit_v3.json()["path"] == "/seguro/contrato.pdf"
+
+    meta_v3 = (await client.get("/files/metadata", params={"path": "/seguro/contrato.pdf"})).json()
+    assert meta_v3["file_hash"] == sha256_hex(v3_ok)
+    assert meta_v3["blocks"][0]["block_id"] == b_v3["block_id"]
+    assert any(call[0] == b_v1["block_id"] for call in client.deleted_calls)  # type: ignore[attr-defined]
+
+
+@pytest.mark.asyncio
+async def test_move_blocks_active_descendant_lease_and_escapes_like_wildcards(
+    client: AsyncClient,
+) -> None:
+    """Impede mover diretório com arquivo filho em WRITING e protege LIKE contra '%' e '_' (RF1, RF8)."""
+    await register_five_nodes(client)
+    payload = b"dados_em_escrita"
+
+    # Cria diretórios com nomes que colidiriam se '_' e '%' não fossem escapados no LIKE:
+    # '/lote_1' NÃO pode afetar '/loteX1' e '/100%' NÃO pode afetar '/1000'
+    for p in ("/lote_1", "/loteX1", "/100%", "/1000"):
+        r = await client.post("/dirs", json={"path": p})
+        assert r.status_code == 201
+
+    # Coloca um arquivo confirmado em /loteX1/intacto.txt e outro em /1000/intacto.txt
+    for fpath in ("/loteX1/intacto.txt", "/1000/intacto.txt", "/lote_1/alvo.txt", "/100%/alvo.txt"):
+        alloc = (
+            await client.post(
+                "/files/allocate",
+                json={
+                    "path": fpath,
+                    "size_bytes": len(payload),
+                    "file_hash": sha256_hex(payload),
+                    "is_encrypted": False,
+                    "replication_target": 2,
+                    "blocks": [{"block_index": 0, "size_bytes": len(payload), "block_hash": sha256_hex(payload)}],
+                },
+            )
+        ).json()
+        blk = alloc["blocks"][0]
+        await client.post(
+            "/files/commit",
+            json={
+                "entry_id": alloc["entry_id"],
+                "confirmed_replicas": [
+                    {"block_id": blk["block_id"], "node_id": t["node_id"], "disk_id": t["disk_id"]}
+                    for t in blk["targets"]
+                ],
+            },
+        )
+
+    # Inicia escrita ativa (sem commit) em /lote_1/sub/em_andamento.bin
+    alloc_writing = await client.post(
+        "/files/allocate",
+        json={
+            "path": "/lote_1/sub/em_andamento.bin",
+            "size_bytes": len(payload),
+            "file_hash": sha256_hex(payload),
+            "is_encrypted": False,
+            "replication_target": 2,
+            "blocks": [{"block_index": 0, "size_bytes": len(payload), "block_hash": sha256_hex(payload)}],
+        },
+    )
+    assert alloc_writing.status_code == 201
+
+    # Mover /lote_1 deve falhar com 409 porque há um descendente em WRITING
+    mv_blocked = await client.patch(
+        "/entries/move",
+        json={"source_path": "/lote_1", "destination_path": "/lote_movido"},
+    )
+    assert mv_blocked.status_code == 409
+
+    # Remove /100% recursivamente e move /loteX1: /1000/intacto.txt deve continuar intacto!
+    del_pct = await client.delete("/entries", params={"path": "/100%", "recursive": True})
+    assert del_pct.status_code == 200
+    assert (await client.get("/files/metadata", params={"path": "/1000/intacto.txt"})).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_directory_replication_inheritance_and_draining_corruption_recovery(
+    client: AsyncClient,
+    monkeypatch,
+) -> None:
+    """Testa herança de N por diretório (RF3) e recuperação de corrupção a partir de nó DRAINING (RF4, RF7)."""
+    await register_five_nodes(client)
+
+    # Cria diretório /criticos com replication_target=4 -> subdiretórios e arquivos devem herdar N=4
+    dir_resp = await client.post(
+        "/dirs",
+        json={"path": "/criticos", "parents": True, "replication_target": 4},
+    )
+    assert dir_resp.status_code == 201
+    assert dir_resp.json()["replication_target"] == 4
+
+    subdir_resp = await client.post("/dirs", json={"path": "/criticos/financeiro"})
+    assert subdir_resp.status_code == 201
+    assert subdir_resp.json()["replication_target"] == 4
+
+    data = b"dados_criticos_herdados"
+    alloc_inherited = (
+        await client.post(
+            "/files/allocate",
+            json={
+                "path": "/criticos/financeiro/balanco.csv",
+                "size_bytes": len(data),
+                "file_hash": sha256_hex(data),
+                "is_encrypted": False,
+                # replication_target omitido -> deve herdar 4 do diretório pai!
+                "blocks": [{"block_index": 0, "size_bytes": len(data), "block_hash": sha256_hex(data)}],
+            },
+        )
+    ).json()
+    assert alloc_inherited["replication_target"] == 4
+    assert len(alloc_inherited["blocks"][0]["targets"]) == 4
+
+    # Agora testa recuperação de corrupção quando a única réplica íntegra restante está em um nó DRAINING
+    replicated_sources: list[str] = []
+
+    async def fake_replicate_bg(
+        block_id,
+        source_node_url,
+        source_disk_id,
+        target_node_id,
+        target_node_url,
+        target_disk_id,
+        expected_hash,
+    ):
+        replicated_sources.append(source_node_url)
+
+    monkeypatch.setattr(
+        "src.controller.routes_metadata._replicate_corrupted_block_background",
+        fake_replicate_bg,
+    )
+
+    data_drain = b"recuperar_de_no_draining"
+    alloc_d = (
+        await client.post(
+            "/files/allocate",
+            json={
+                "path": "/drain_source.bin",
+                "size_bytes": len(data_drain),
+                "file_hash": sha256_hex(data_drain),
+                "is_encrypted": False,
+                "replication_target": 2,
+                "blocks": [{"block_index": 0, "size_bytes": len(data_drain), "block_hash": sha256_hex(data_drain)}],
+            },
+        )
+    ).json()
+    blk_d = alloc_d["blocks"][0]
+    t0, t1 = blk_d["targets"][0], blk_d["targets"][1]
+    await client.post(
+        "/files/commit",
+        json={
+            "entry_id": alloc_d["entry_id"],
+            "confirmed_replicas": [
+                {"block_id": blk_d["block_id"], "node_id": t0["node_id"], "disk_id": t0["disk_id"]},
+                {"block_id": blk_d["block_id"], "node_id": t1["node_id"], "disk_id": t1["disk_id"]},
+            ],
+        },
+    )
+
+    # Coloca t0 em DRAINING e corrompe t1 (ALIVE): o controlador deve usar t0 (DRAINING) como fonte!
+    await client.post(f"/nodes/{t0['node_id']}/drain")
+    rep_corrupt = await client.post(
+        "/blocks/report-corruption",
+        json={
+            "block_id": blk_d["block_id"],
+            "node_id": t1["node_id"],
+            "disk_id": t1["disk_id"],
+            "reporter": "scrubber",
+        },
+    )
+    assert rep_corrupt.status_code == 200
+    assert rep_corrupt.json()["re_replication_triggered"] is True
+    assert rep_corrupt.json()["file_status"] == EntryStatus.RECOVERING.value
+    assert replicated_sources == [t0["host_url"]]
+
+
+
