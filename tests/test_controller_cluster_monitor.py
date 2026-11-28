@@ -21,6 +21,7 @@ from src.controller.database import (
     init_db,
 )
 from src.controller.main import app
+from src.controller.metrics import get_metrics_collector
 from src.controller.models import Base, Block, BlockReplica, Entry, StorageNode, utc_now
 from src.controller.monitor import (
     cleanup_orphaned_copying_replicas,
@@ -631,6 +632,278 @@ async def test_startup_cleanup_of_orphaned_copying_replicas_unblocks_slots(
     meta = (await client.get("/files/metadata", params={"path": "/orfao.bin"})).json()
     assert meta["status"] == EntryStatus.HEALTHY.value
     assert len(meta["blocks"][0]["replicas"]) == 3
+
+
+@pytest.mark.asyncio
+async def test_dead_node_heartbeat_forces_reregistration_and_expunges_obsolete_blocks(
+    client: AsyncClient,
+) -> None:
+    """Nó que retorna de DEAD via heartbeat sem reiniciar recebe 404 para re-registrar e expurgar obsoletos."""
+    get_metrics_collector().reset()
+    total = 100 * 1024 * 1024
+    for i in range(1, 5):
+        await register_node_helper(
+            client,
+            f"node-{i}",
+            f"machine-{i}",
+            [
+                {
+                    "disk_id": f"node-{i}:disk-a",
+                    "mount_path": "/data/disk_a",
+                    "total_bytes": total,
+                    "used_bytes": i * 1024 * 1024,
+                    "is_active": True,
+                }
+            ],
+        )
+
+    payload = b"conteudo_para_teste_de_retorno_sem_restart"
+    alloc = (
+        await client.post(
+            "/files/allocate",
+            json={
+                "path": "/retorno_sem_restart.bin",
+                "size_bytes": len(payload),
+                "file_hash": sha256_hex(payload),
+                "is_encrypted": False,
+                "replication_target": 3,
+                "blocks": [{"block_index": 0, "size_bytes": len(payload), "block_hash": sha256_hex(payload)}],
+            },
+        )
+    ).json()
+    blk = alloc["blocks"][0]
+    block_id = blk["block_id"]
+
+    await client.post(
+        "/files/commit",
+        json={
+            "entry_id": alloc["entry_id"],
+            "confirmed_replicas": [
+                {"block_id": block_id, "node_id": "node-1", "disk_id": "node-1:disk-a"},
+                {"block_id": block_id, "node_id": "node-2", "disk_id": "node-2:disk-a"},
+                {"block_id": block_id, "node_id": "node-3", "disk_id": "node-3:disk-a"},
+            ],
+        },
+    )
+
+    session_factory = get_session_factory()
+    now = utc_now()
+
+    # Simula node-2 ficando SUSPECT (12s) e retornando via heartbeat -> deve recuperar direto (200)
+    async with session_factory() as session:
+        n2 = (await session.execute(select(StorageNode).where(StorageNode.node_id == "node-2"))).scalar_one()
+        n2.last_heartbeat = now - timedelta(seconds=12)
+        await session.commit()
+
+    settings = Settings(suspect_timeout_sec=10, heartbeat_timeout_sec=15, disk_usage_limit_pct=90.0)
+    async with session_factory() as session:
+        summary = await detect_node_failures(session, settings, now=now)
+        assert summary["newly_suspect"] == ["node-2"]
+
+    hb_suspect = await client.post(
+        "/nodes/heartbeat",
+        json={
+            "node_id": "node-2",
+            "disks": [
+                {
+                    "disk_id": "node-2:disk-a",
+                    "mount_path": "/data/disk_a",
+                    "total_bytes": total,
+                    "used_bytes": 2 * 1024 * 1024,
+                    "is_active": True,
+                }
+            ],
+        },
+    )
+    assert hb_suspect.status_code == 200
+    assert hb_suspect.json()["status"] == NodeStatus.ALIVE.value
+
+    # Agora simula node-1 ficando DEAD (20s) e o monitor re-replicando o bloco para node-4
+    async with session_factory() as session:
+        n1 = (await session.execute(select(StorageNode).where(StorageNode.node_id == "node-1"))).scalar_one()
+        n1.last_heartbeat = now - timedelta(seconds=20)
+        await session.commit()
+
+    class FakeHttpClient:
+        async def post(self, url: str, json: dict):
+            class Resp:
+                status_code = 201
+                text = "Created"
+
+            return Resp()
+
+    cycle = await run_cluster_monitor_cycle(
+        settings=settings,
+        session_factory=session_factory,
+        http_client=FakeHttpClient(),  # type: ignore[arg-type]
+        now=now,
+    )
+    assert cycle["newly_dead"] == ["node-1"]
+    assert cycle["completed_replications"] == 1
+
+    # node-1 retorna SEM reiniciar o processo enviando /nodes/heartbeat -> controlador DEVE responder 404
+    hb_dead = await client.post(
+        "/nodes/heartbeat",
+        json={
+            "node_id": "node-1",
+            "disks": [
+                {
+                    "disk_id": "node-1:disk-a",
+                    "mount_path": "/data/disk_a",
+                    "total_bytes": total,
+                    "used_bytes": 1 * 1024 * 1024,
+                    "is_active": True,
+                }
+            ],
+        },
+    )
+    assert hb_dead.status_code == 404
+
+    # Em resposta ao 404, o NodeAgent envia /nodes/register com seu inventário físico contendo block_id obsoleto
+    reg = await register_node_helper(
+        client,
+        "node-1",
+        "machine-1",
+        [
+            {
+                "disk_id": "node-1:disk-a",
+                "mount_path": "/data/disk_a",
+                "total_bytes": total,
+                "used_bytes": 1 * 1024 * 1024,
+                "is_active": True,
+            }
+        ],
+        existing_blocks={"node-1:disk-a": [block_id]},
+    )
+    assert reg["status"] == NodeStatus.ALIVE.value
+    assert reg["reconciled_blocks"] == 0
+    assert block_id in reg["obsolete_blocks"]["node-1:disk-a"]
+
+    # Após reconciliação, heartbeats subsequentes voltam a responder 200 OK
+    hb_after = await client.post(
+        "/nodes/heartbeat",
+        json={
+            "node_id": "node-1",
+            "disks": [
+                {
+                    "disk_id": "node-1:disk-a",
+                    "mount_path": "/data/disk_a",
+                    "total_bytes": total,
+                    "used_bytes": 1 * 1024 * 1024,
+                    "is_active": True,
+                }
+            ],
+        },
+    )
+    assert hb_after.status_code == 200
+    assert hb_after.json()["status"] == NodeStatus.ALIVE.value
+
+
+@pytest.mark.asyncio
+async def test_metrics_endpoint_reports_latency_throughput_and_recovery(
+    client: AsyncClient,
+) -> None:
+    """Valida que GET /metrics expõe contagens, latência, vazão e tempo de recuperação (RF11, RF12)."""
+    get_metrics_collector().reset()
+    total = 100 * 1024 * 1024
+    for i in range(1, 5):
+        await register_node_helper(
+            client,
+            f"node-{i}",
+            f"machine-{i}",
+            [
+                {
+                    "disk_id": f"node-{i}:disk-a",
+                    "mount_path": "/data/disk_a",
+                    "total_bytes": total,
+                    "used_bytes": i * 1024 * 1024,
+                    "is_active": True,
+                }
+            ],
+        )
+
+    payload = b"m" * (512 * 1024)
+    alloc = (
+        await client.post(
+            "/files/allocate",
+            json={
+                "path": "/metricas.bin",
+                "size_bytes": len(payload),
+                "file_hash": sha256_hex(payload),
+                "is_encrypted": False,
+                "replication_target": 3,
+                "blocks": [{"block_index": 0, "size_bytes": len(payload), "block_hash": sha256_hex(payload)}],
+            },
+        )
+    ).json()
+    blk = alloc["blocks"][0]
+    await client.post(
+        "/files/commit",
+        json={
+            "entry_id": alloc["entry_id"],
+            "confirmed_replicas": [
+                {"block_id": blk["block_id"], "node_id": t["node_id"], "disk_id": t["disk_id"]}
+                for t in blk["targets"]
+            ],
+        },
+    )
+
+    # Derruba um dos nós que recebeu o bloco e executa recuperação via monitor
+    victim_node = blk["targets"][0]["node_id"]
+    session_factory = get_session_factory()
+    now = utc_now()
+    async with session_factory() as session:
+        node = (await session.execute(select(StorageNode).where(StorageNode.node_id == victim_node))).scalar_one()
+        node.last_heartbeat = now - timedelta(seconds=20)
+        await session.commit()
+
+    class FakeHttpClient:
+        async def post(self, url: str, json: dict):
+            class Resp:
+                status_code = 201
+                text = "Created"
+
+            return Resp()
+
+    await run_cluster_monitor_cycle(
+        settings=Settings(suspect_timeout_sec=10, heartbeat_timeout_sec=15, disk_usage_limit_pct=90.0),
+        session_factory=session_factory,
+        http_client=FakeHttpClient(),  # type: ignore[arg-type]
+        now=now,
+    )
+
+    resp = await client.get("/metrics")
+    assert resp.status_code == 200
+    assert "X-Process-Time-Ms" in resp.headers
+    data = resp.json()
+
+    # Compatibilidade com contagens originais
+    assert data["nodes_by_status"][NodeStatus.ALIVE.value] == 3
+    assert data["nodes_by_status"][NodeStatus.DEAD.value] == 1
+    assert data["files_by_status"][EntryStatus.HEALTHY.value] == 1
+    assert data["replicas_by_status"][ReplicaStatus.VERIFIED.value] == 3
+
+    # Novas métricas de latência, vazão e tempo de recuperação
+    assert data["uptime_sec"] > 0
+    assert data["latency_ms"]["overall"]["count"] >= 6
+    assert data["latency_ms"]["file_write_e2e"]["count"] == 1
+    assert "POST /files/allocate" in data["latency_ms"]["by_route"]
+    assert "POST /files/commit" in data["latency_ms"]["by_route"]
+
+    assert data["throughput"]["committed_files_total"] == 1
+    assert data["throughput"]["committed_blocks_total"] == 1
+    assert data["throughput"]["committed_bytes_total"] == len(payload)
+    assert data["throughput"]["write_mb_per_sec_avg"] > 0
+    assert data["throughput"]["replicated_blocks_total"] == 1
+    assert data["throughput"]["replicated_bytes_total"] == len(payload)
+    assert data["throughput"]["replication_mb_per_sec_avg"] > 0
+
+    assert data["recovery"]["node_failures_detected_total"] == 1
+    assert data["recovery"]["active_degraded_entries"] == 0
+    assert data["recovery"]["block_replication_sec"]["count"] == 1
+    assert data["recovery"]["entry_recovery_sec"]["count"] == 1
+    assert data["recovery"]["recovery_throughput_mb_per_sec"] > 0
+
 
 
 
