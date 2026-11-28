@@ -281,8 +281,24 @@ async def node_heartbeat(
         )
 
     previous_status = node.status
+    if previous_status == NodeStatus.DEAD.value:
+        get_metrics_collector().record_dead_node_reregistration_forced(node.node_id)
+        logger.warning(
+            "dead_node_heartbeat_requires_reregistration",
+            node_id=node.node_id,
+            machine_id=node.machine_id,
+            previous_status=previous_status,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=(
+                f"Nó '{request.node_id}' estava marcado como DEAD; "
+                "re-registro obrigatório em POST /nodes/register para reconciliação de blocos."
+            ),
+        )
+
     node.last_heartbeat = now
-    if node.status in (NodeStatus.SUSPECT.value, NodeStatus.DEAD.value):
+    if node.status == NodeStatus.SUSPECT.value:
         node.status = NodeStatus.ALIVE.value
 
     disk_map = {d.disk_id: d for d in node.disks}
@@ -294,7 +310,7 @@ async def node_heartbeat(
             d.used_bytes = d_req.used_bytes
             d.is_active = d_req.is_active
 
-    if previous_status in (NodeStatus.SUSPECT.value, NodeStatus.DEAD.value):
+    if previous_status == NodeStatus.SUSPECT.value:
         stmt_entries = (
             select(Block.entry_id)
             .join(BlockReplica, BlockReplica.block_id == Block.block_id)
