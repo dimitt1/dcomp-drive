@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import posixpath
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from uuid import UUID, uuid4
@@ -41,6 +42,7 @@ from src.controller.allocator import (
     select_targets_for_block,
 )
 from src.controller.database import get_db, get_session_factory
+from src.controller.metrics import get_metrics_collector
 from src.controller.models import Block, BlockReplica, Entry, NodeDisk, StorageNode, utc_now
 
 logger = get_logger("controller.metadata")
@@ -824,6 +826,14 @@ async def commit_file(
     entry.updated_at = now
     await db.commit()
 
+    created_at = _ensure_aware(entry.created_at) or now
+    write_duration_sec = max(0.0001, (now - created_at).total_seconds())
+    get_metrics_collector().record_file_commit(
+        size_bytes=entry.size_bytes,
+        blocks_count=len(entry.blocks),
+        duration_sec=write_duration_sec,
+    )
+
     cleanup_all = unconfirmed_to_cleanup + old_replicas_to_delete
     if cleanup_all:
         background_tasks.add_task(delete_physical_replicas_on_nodes, cleanup_all)
@@ -1356,6 +1366,7 @@ async def _replicate_corrupted_block_background(
     target_node_url: str,
     target_disk_id: str,
     expected_hash: str,
+    block_size_bytes: int = 0,
 ) -> None:
     """Executa a cópia nó-a-nó em segundo plano para substituir uma réplica corrompida."""
     replicate_url = f"{source_node_url.rstrip('/')}/blocks/replicate"
@@ -1367,6 +1378,7 @@ async def _replicate_corrupted_block_background(
         "expected_hash": expected_hash,
     }
     settings = get_settings()
+    started = time.perf_counter()
     success = False
     try:
         async with httpx.AsyncClient(timeout=settings.replication_timeout_sec) as client:
@@ -1387,8 +1399,11 @@ async def _replicate_corrupted_block_background(
             target_node_id=target_node_id,
             error=str(exc),
         )
+    elapsed_sec = max(0.0001, time.perf_counter() - started)
 
     session_factory = get_session_factory()
+    resolved_size = block_size_bytes
+    recovered_entry_id: Optional[UUID] = None
     async with session_factory() as session:
         stmt_rep = select(BlockReplica).where(
             BlockReplica.block_id == block_id,
@@ -1404,6 +1419,7 @@ async def _replicate_corrupted_block_background(
                     block_id=str(block_id),
                     target_node_id=target_node_id,
                     target_disk_id=target_disk_id,
+                    duration_sec=round(elapsed_sec, 4),
                 )
             else:
                 await session.delete(rep)
@@ -1414,11 +1430,26 @@ async def _replicate_corrupted_block_background(
             .where(Block.block_id == block_id)
         )
         blk = (await session.execute(stmt_blk)).scalar_one_or_none()
-        if blk and blk.entry:
-            blk.entry.status = evaluate_entry_health(blk.entry).value
-            blk.entry.updated_at = utc_now()
+        if blk:
+            if resolved_size <= 0:
+                resolved_size = blk.size_bytes
+            if blk.entry:
+                new_status = evaluate_entry_health(blk.entry).value
+                blk.entry.status = new_status
+                blk.entry.updated_at = utc_now()
+                if new_status == EntryStatus.HEALTHY.value:
+                    recovered_entry_id = blk.entry.entry_id
 
         await session.commit()
+
+    metrics = get_metrics_collector()
+    metrics.record_replication(
+        block_size_bytes=resolved_size,
+        duration_sec=elapsed_sec,
+        success=success,
+    )
+    if recovered_entry_id is not None:
+        metrics.record_entry_recovered(recovered_entry_id)
 
 
 @router.post(
@@ -1494,6 +1525,7 @@ async def report_block_corruption(
     )
 
     entry = block.entry
+    get_metrics_collector().record_corruption(entry.entry_id, block.block_id, request.reporter)
     re_replication_triggered = False
 
     if not healthy_replicas:
@@ -1584,6 +1616,7 @@ async def report_block_corruption(
             new_target.host_url,
             new_target.disk_id,
             block.block_hash,
+            block.size_bytes,
         )
         msg = (
             f"Réplica corrompida descartada. Re-replicação iniciada a partir de "

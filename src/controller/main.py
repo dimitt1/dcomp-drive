@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 
 from src.common.logger import get_logger
 from src.controller.database import close_db, get_session_factory, init_db
+from src.controller.metrics import get_metrics_collector
 from src.controller.monitor import (
     cleanup_orphaned_copying_replicas,
     cluster_monitor_loop,
@@ -63,6 +65,26 @@ app = FastAPI(
 app.include_router(metadata_router)
 app.include_router(cluster_router)
 app.include_router(web_ui_router)
+
+
+@app.middleware("http")
+async def metrics_middleware(request: Request, call_next):
+    """Mede latência e vazão de todas as requisições HTTP do Controlador."""
+    started = time.perf_counter()
+    status_code = 500
+    response = None
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        return response
+    finally:
+        elapsed_ms = (time.perf_counter() - started) * 1000.0
+        route = request.scope.get("route")
+        route_path = getattr(route, "path", request.url.path)
+        route_key = f"{request.method} {route_path}"
+        get_metrics_collector().record_request(route_key, elapsed_ms, status_code)
+        if response is not None:
+            response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.3f}"
 
 
 @app.get("/health", tags=["Health"])

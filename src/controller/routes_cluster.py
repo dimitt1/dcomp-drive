@@ -20,6 +20,7 @@ from src.common.schemas import (
     ReplicaStatus,
 )
 from src.controller.database import get_db
+from src.controller.metrics import get_metrics_collector
 from src.controller.models import Block, BlockReplica, Entry, NodeDisk, StorageNode, utc_now
 from src.controller.routes_metadata import evaluate_entry_health
 
@@ -43,6 +44,7 @@ async def _refresh_entries_health(db: AsyncSession, entry_ids: set[UUID]) -> Non
         .where(Entry.entry_id.in_(entry_ids))
     )
     entries = (await db.execute(stmt)).scalars().all()
+    metrics = get_metrics_collector()
     for entry in entries:
         if entry.is_dir or entry.status == EntryStatus.WRITING.value:
             continue
@@ -50,6 +52,8 @@ async def _refresh_entries_health(db: AsyncSession, entry_ids: set[UUID]) -> Non
         if entry.status != new_status:
             entry.status = new_status
             entry.updated_at = now
+        if new_status == EntryStatus.HEALTHY.value:
+            metrics.record_entry_recovered(entry.entry_id)
 
 
 @router.post("/nodes/register", status_code=status.HTTP_200_OK)
@@ -433,7 +437,7 @@ async def get_cluster_status(
 async def get_metrics(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    """Retorna métricas de observabilidade em JSON."""
+    """Retorna métricas de observabilidade em JSON (contagens, latência, vazão e recuperação)."""
     stmt_rep = select(BlockReplica.status, func.count()).group_by(BlockReplica.status)
     rep_counts = dict((await db.execute(stmt_rep)).all())
 
@@ -447,6 +451,8 @@ async def get_metrics(
     stmt_nodes = select(StorageNode.status, func.count(StorageNode.node_id)).group_by(StorageNode.status)
     node_counts = dict((await db.execute(stmt_nodes)).all())
 
+    runtime_metrics = get_metrics_collector().snapshot()
+
     return {
         "nodes_by_status": {st.value: node_counts.get(st.value, 0) for st in NodeStatus},
         "replicas_by_status": {st.value: rep_counts.get(st.value, 0) for st in ReplicaStatus},
@@ -455,5 +461,6 @@ async def get_metrics(
             for st in EntryStatus
             if st != EntryStatus.DIRECTORY
         },
+        **runtime_metrics,
     }
 

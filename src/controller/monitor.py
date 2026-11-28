@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -22,6 +23,7 @@ from src.controller.allocator import (
     select_targets_for_block,
 )
 from src.controller.database import get_session_factory
+from src.controller.metrics import get_metrics_collector
 from src.controller.models import Block, BlockReplica, Entry, StorageNode, utc_now
 from src.controller.routes_metadata import (
     cleanup_expired_leases,
@@ -140,13 +142,25 @@ async def detect_node_failures(
             .distinct()
         )
         affected_entries = (await db.execute(stmt_entries)).scalars().all()
+        degraded_entry_ids: set[UUID] = set()
         for entry in affected_entries:
             new_health = evaluate_entry_health(entry).value
+            if new_health in (
+                EntryStatus.SUB_REPLICATED.value,
+                EntryStatus.RECOVERING.value,
+                EntryStatus.CORRUPTED.value,
+            ):
+                degraded_entry_ids.add(entry.entry_id)
             if entry.status != new_health:
                 entry.status = new_health
                 entry.updated_at = current_time
 
         await db.commit()
+
+        if newly_dead:
+            metrics = get_metrics_collector()
+            for dead_node_id in newly_dead:
+                metrics.record_node_failure(dead_node_id, degraded_entry_ids)
 
     return {
         "newly_suspect": newly_suspect,
@@ -524,6 +538,7 @@ async def execute_replication_order(
         "expected_hash": order.expected_hash,
     }
 
+    started = time.perf_counter()
     success = False
     try:
         if http_client is not None:
@@ -559,9 +574,11 @@ async def execute_replication_order(
             target_node_id=order.target_node_id,
             error=str(exc),
         )
+    elapsed_sec = max(0.0001, time.perf_counter() - started)
 
     now = utc_now()
     draining_to_cleanup: list[tuple[UUID, str, str]] = []
+    recovered_entry_id: UUID | None = None
 
     async with factory() as session:
         stmt_rep = select(BlockReplica).where(
@@ -581,6 +598,8 @@ async def execute_replication_order(
                     source_node_id=order.source_node_id,
                     target_node_id=order.target_node_id,
                     target_disk_id=order.target_disk_id,
+                    size_bytes=order.size_bytes,
+                    duration_sec=round(elapsed_sec, 4),
                 )
                 if (
                     order.replaced_draining_disk_id
@@ -627,10 +646,22 @@ async def execute_replication_order(
         )
         entry = (await session.execute(stmt_entry)).scalar_one_or_none()
         if entry is not None and not entry.is_dir and entry.status != EntryStatus.WRITING.value:
-            entry.status = evaluate_entry_health(entry).value
+            new_status = evaluate_entry_health(entry).value
+            entry.status = new_status
             entry.updated_at = now
+            if new_status == EntryStatus.HEALTHY.value:
+                recovered_entry_id = entry.entry_id
 
         await session.commit()
+
+    metrics = get_metrics_collector()
+    metrics.record_replication(
+        block_size_bytes=order.size_bytes,
+        duration_sec=elapsed_sec,
+        success=success,
+    )
+    if recovered_entry_id is not None:
+        metrics.record_entry_recovered(recovered_entry_id)
 
     if draining_to_cleanup:
         await delete_physical_replicas_on_nodes(draining_to_cleanup)
