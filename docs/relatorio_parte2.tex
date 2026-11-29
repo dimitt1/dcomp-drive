@@ -1,0 +1,162 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[brazil]{babel}
+\usepackage{microtype}
+\usepackage[top=1.5cm,bottom=1.5cm,left=1.6cm,right=1.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\definecolor{ufsblue}{HTML}{0B4F6C}
+\definecolor{ufslate}{HTML}{2C3E50}
+\definecolor{todo}{HTML}{B85D19}
+
+\hypersetup{colorlinks=true, linkcolor=ufsblue, urlcolor=ufsblue,
+  pdftitle={Relatório Técnico - DComp Drive - Parte 2},
+  pdfauthor={Equipe DComp Drive - UFS}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.2pt}
+\setlist[itemize]{noitemsep, topsep=1.5pt, leftmargin=1.4em}
+\setlist[enumerate]{noitemsep, topsep=1.5pt, leftmargin=1.5em}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{ufsblue}}{\thesection.}{0.5em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{ufslate}}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textcolor{ufslate}{\textbf{DComp Drive} — Relatório Técnico, Parte 2}}
+\fancyhead[R]{\footnotesize\textcolor{ufslate}{UFS • COMP0470 — Sistemas Distribuídos}}
+\fancyfoot[C]{\footnotesize\thepage}
+
+% Marcador de pendência: remover todos os \TODO antes de entregar.
+\newcommand{\TODO}[1]{\textcolor{todo}{\textbf{[PENDENTE: #1]}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\begin{center}
+    {\large\bfseries UNIVERSIDADE FEDERAL DE SERGIPE (UFS)}\\
+    {\normalsize DEPARTAMENTO DE COMPUTAÇÃO (DCOMP) — COMP0470: SISTEMAS DISTRIBUÍDOS}\\
+    {\small Prof. Rafael Oliveira Vasconcelos}\\[8pt]
+    {\LARGE\bfseries\color{ufsblue} DComp Drive: Avaliação Experimental, Tolerância a Falhas e Observabilidade}\\[4pt]
+    {\normalsize\itshape Relatório Técnico — Parte 2}
+\end{center}
+\noindent\rule{\textwidth}{0.8pt}
+
+\TODO{conferir os títulos e a ordem das 7 seções com a pág.~8 do PDF da disciplina; os títulos abaixo são provisórios}
+
+% =====================================================================
+\section{Visão Geral e Alterações desde a Parte 1}
+% =====================================================================
+Resumo do que mudou no sistema desde a Parte 1 e do que foi avaliado nesta parte.
+
+\subsection{Ajuste pré-tag do Storage Node}
+\begin{itemize}
+    \item O cliente HTTP de replicação nó-a-nó (\texttt{httpx.AsyncClient}) deixou de usar \texttt{timeout=20.0} fixo e passou a usar \texttt{settings.replication\_timeout\_sec} (120\,s no \texttt{config.yaml}).
+    \item Foram adicionados logs estruturados em JSON nas rotas de blocos: \texttt{block\_put}, \texttt{block\_get}, \texttt{block\_delete}, \texttt{block\_put\_rejected}, \texttt{replication\_started}, \texttt{replication\_completed} (com \texttt{throughput\_mb\_s}) e \texttt{replication\_failed}, com \texttt{node\_id}, \texttt{block\_id}, \texttt{disk\_id}, \texttt{size\_bytes} e \texttt{duration\_ms}.
+    \item Correção de teste: os fakes de \texttt{\_replicate\_corrupted\_block\_background} em \texttt{tests/test\_controller\_metadata.py} passaram a aceitar o parâmetro \texttt{block\_size\_bytes}.
+    \item \TODO{informar se as alterações entraram antes ou depois da tag; se depois, registrar como correção pós-tag}
+\end{itemize}
+
+% =====================================================================
+\section{Metodologia Experimental}
+% =====================================================================
+\begin{itemize}
+    \item \textbf{Ambiente:} \TODO{CPU, RAM, disco, SO, versão do Docker}; cluster do \texttt{docker-compose.yml} (1 controlador, 5 nós com 2 discos cada, PostgreSQL 16).
+    \item \textbf{Repetições e estatística:} \TODO{3 a 5} repetições por configuração, descartando o \textit{warmup}; resultados como média $\pm$ IC 95\% (distribuição $t$ de Student, $n-1$ graus de liberdade).
+    \item \textbf{Coleta:} \texttt{docker stats}, \texttt{docker top} e \texttt{iostat} (quando disponível no host), dados brutos em JSON/CSV em \texttt{experiments/e7\_e9/<timestamp>/}.
+    \item \textbf{Script:} \texttt{scripts/experiments\_e7\_e9.py} (funções puras de série temporal em \texttt{scripts/timeseries\_utils.py}, testadas em \texttt{tests/test\_timeseries\_utils.py}).
+    \item \textbf{Reduções de escopo:} \TODO{registrar qualquer redução de repetições ou de tamanho dos arquivos por falta de tempo/disco}
+\end{itemize}
+
+% =====================================================================
+\section{Resultados dos Experimentos E1--E6 e E8}
+% =====================================================================
+\TODO{reunir os resultados dos colegas (tabela de média $\pm$ IC 95\% e gráfico por experimento)}
+
+% =====================================================================
+\section{E7 --- Recuperação em Escala}
+% =====================================================================
+\textbf{Procedimento.} Gravação de 1, 5 e 10\,GB com $N=3$; derrubada do nó que guarda mais dados; medição do tempo de detecção, do tempo de re-replicação e da vazão de recuperação para cada valor de \texttt{max\_concurrent\_replications}. O controlador é recriado a cada valor com a variável de ambiente \texttt{MAX\_CONCURRENT\_REPLICATIONS}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{c c c Y Y Y}
+\toprule
+\textbf{Dados (GB)} & \textbf{Concorrência} & \textbf{Reps} & \textbf{Detecção (s)} & \textbf{Re-replicação (s)} & \textbf{Vazão (MB/s)} \\
+\midrule
+\TODO{1}  & \TODO{k} & \TODO{n} & \TODO{--} & \TODO{--} & \TODO{--} \\
+\TODO{5}  & \TODO{k} & \TODO{n} & \TODO{--} & \TODO{--} & \TODO{--} \\
+\TODO{10} & \TODO{k} & \TODO{n} & \TODO{--} & \TODO{--} & \TODO{--} \\
+\bottomrule
+\end{tabularx}
+\caption{E7: média $\pm$ IC 95\%. Copiar de \texttt{summary\_e7\_e9.md}.}
+\end{table}
+
+\TODO{análise: como a vazão de recuperação escala com o tamanho e com \texttt{max\_concurrent\_replications}; onde está o gargalo (rede, disco, CPU) segundo \texttt{docker stats} e \texttt{iostat}}
+
+% =====================================================================
+\section{E9 --- Desempenho sob Falha}
+% =====================================================================
+\textbf{Procedimento.} Carga contínua de leitura com fases \textit{normal} $\rightarrow$ \textit{falha} $\rightarrow$ \textit{detecção} $\rightarrow$ \textit{re-replicação} $\rightarrow$ \textit{recuperado}. O instante da falha é registrado em UTC: \TODO{timestamp da falha}. O \textit{warmup} inicial é descartado.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figuras/e9_serie_temporal.png}{\includegraphics[width=0.9\textwidth]{figuras/e9_serie_temporal.png}}{\TODO{copiar \texttt{e9\_run1\_timeseries.png} para \texttt{docs/figuras/e9\_serie\_temporal.png}}}
+\caption{E9: vazão, latência e réplicas por status ao longo do tempo, com as marcas de falha, detecção e recuperação.}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l Y}
+\toprule
+\textbf{Métrica} & \textbf{Média $\pm$ IC 95\%} \\
+\midrule
+Tempo de detecção (s) & \TODO{--} \\
+Tempo de re-replicação (s) & \TODO{--} \\
+Disponibilidade durante falha e re-replicação (\%) & \TODO{--} \\
+Vazão de leitura normal / durante re-replicação (ops/s) & \TODO{--} \\
+Latência P95 normal / durante re-replicação (ms) & \TODO{--} \\
+\bottomrule
+\end{tabularx}
+\caption{E9: resumo das repetições. Copiar de \texttt{summary\_e7\_e9.md}.}
+\end{table}
+
+\TODO{análise: impacto da falha e da re-replicação na latência e na disponibilidade; relação com os tempos de \texttt{suspect\_timeout\_sec} (10\,s) e \texttt{heartbeat\_timeout\_sec} (15\,s)}
+
+% =====================================================================
+\section{Análise Crítica e Limitações}
+% =====================================================================
+\TODO{comparar os resultados com o esperado pela arquitetura da Parte 1; discutir limitações do ambiente (todos os contêineres na mesma máquina e no mesmo disco), do controlador único e do tamanho reduzido dos dados, se houver}
+
+% =====================================================================
+\section{Conclusão, Divisão de Tarefas e Reprodutibilidade}
+% =====================================================================
+\TODO{conclusão e contribuição de cada integrante na Parte 2}
+
+\textbf{Como reproduzir:}
+\begin{enumerate}
+    \item \texttt{docker compose up -d --build}
+    \item \texttt{python scripts/experiments\_e7\_e9.py --dry-run} (plano e estimativa de disco)
+    \item \texttt{python scripts/experiments\_e7\_e9.py --experiments e9 --runs 3}
+    \item \texttt{python scripts/experiments\_e7\_e9.py --experiments e7 --sizes-gb 1 5 10 --concurrency 1 2 4 8 --runs 3}
+\end{enumerate}
+
+\end{document}
