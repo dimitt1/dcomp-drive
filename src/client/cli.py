@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
@@ -16,7 +18,9 @@ from rich.table import Table
 
 from src.client.transfer import ClientError, DriveClient
 from src.common.config import get_settings
+from src.common.logger import get_logger
 
+logger = get_logger("client.cli", stream=sys.stderr)
 app = typer.Typer(no_args_is_help=True, help="DComp Drive — arquivos distribuídos.")
 console = Console(highlight=False)
 errors = Console(stderr=True, highlight=False)
@@ -86,11 +90,15 @@ def run(ctx: typer.Context, operation: str, *args, **kwargs):
                 for warning in client.warnings:
                     errors.print(f"Aviso: {warning}", markup=False)
 
+    started = time.monotonic()
+    logger.info("command_started", operation=operation)
     try:
         result = asyncio.run(execute())
     except (ClientError, OSError, ValueError) as exc:
+        logger.error("command_failed", operation=operation, error_type=type(exc).__name__)
         errors.print(f"Erro: {exc}", markup=False)
         raise typer.Exit(1) from exc
+    logger.info("command_completed", operation=operation, duration_ms=round((time.monotonic() - started) * 1000, 2))
     if options.json_output:
         payload = (
             result.model_dump(mode="json") if isinstance(result, BaseModel) else result
