@@ -1,0 +1,4 @@
+services:
+  controller:
+    environment:
+      - MAX_CONCURRENT_REPLICATIONS=1

@@ -1,0 +1,97 @@
+[
+  {
+    "experiment": "E9",
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 18.6607,
+      "std": 2.3475,
+      "ci95_margin": 5.832,
+      "ci95_low": 12.8286,
+      "ci95_high": 24.4927,
+      "min": 15.95,
+      "max": 20.025
+    },
+    "rereplication_time_sec": {
+      "n": 3,
+      "mean": 36.0507,
+      "std": 5.2773,
+      "ci95_margin": 13.1105,
+      "ci95_low": 22.9402,
+      "ci95_high": 49.1612,
+      "min": 30.804,
+      "max": 41.358
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 54.711,
+      "std": 5.8056,
+      "ci95_margin": 14.423,
+      "ci95_low": 40.288,
+      "ci95_high": 69.134,
+      "min": 50.811,
+      "max": 61.383
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 3.2137,
+      "std": 0.4472,
+      "ci95_margin": 1.1109,
+      "ci95_low": 2.1027,
+      "ci95_high": 4.3246,
+      "min": 2.708,
+      "max": 3.557
+    },
+    "availability_during_failure_pct": {
+      "n": 3,
+      "mean": 100.0,
+      "std": 0.0,
+      "ci95_margin": 0.0,
+      "ci95_low": 100.0,
+      "ci95_high": 100.0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "throughput_normal_ops_s": {
+      "n": 3,
+      "mean": 5.8163,
+      "std": 0.7816,
+      "ci95_margin": 1.9418,
+      "ci95_low": 3.8745,
+      "ci95_high": 7.7582,
+      "min": 5.1,
+      "max": 6.65
+    },
+    "throughput_rereplication_ops_s": {
+      "n": 3,
+      "mean": 0.9833,
+      "std": 1.7032,
+      "ci95_margin": 4.2313,
+      "ci95_low": -3.248,
+      "ci95_high": 5.2146,
+      "min": 0.0,
+      "max": 2.95
+    },
+    "p95_normal_ms": {
+      "n": 3,
+      "mean": 418.8,
+      "std": 103.6995,
+      "ci95_margin": 257.6247,
+      "ci95_low": 161.1753,
+      "ci95_high": 676.4247,
+      "min": 302.42,
+      "max": 501.39
+    },
+    "p95_rereplication_ms": {
+      "n": 3,
+      "mean": 717.77,
+      "std": 1243.2141,
+      "ci95_margin": 3088.5643,
+      "ci95_low": -2370.7943,
+      "ci95_high": 3806.3343,
+      "min": 0.0,
+      "max": 2153.31
+    }
+  }
+]

@@ -1,0 +1,416 @@
+[
+  {
+    "size_gb": 0.25,
+    "max_concurrent_replications": 1,
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 12.011,
+      "std": 0.1719,
+      "ci95_margin": 0.427,
+      "ci95_low": 11.584,
+      "ci95_high": 12.438,
+      "min": 11.813,
+      "max": 12.122
+    },
+    "rereplication_time_sec": {
+      "n": 3,
+      "mean": 299.7467,
+      "std": 13.4345,
+      "ci95_margin": 33.3758,
+      "ci95_low": 266.3709,
+      "ci95_high": 333.1225,
+      "min": 289.89,
+      "max": 315.049
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 311.758,
+      "std": 13.4841,
+      "ci95_margin": 33.499,
+      "ci95_low": 278.259,
+      "ci95_high": 345.257,
+      "min": 302.013,
+      "max": 327.147
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 0.796,
+      "std": 0.0069,
+      "ci95_margin": 0.0172,
+      "ci95_low": 0.7788,
+      "ci95_high": 0.8132,
+      "min": 0.788,
+      "max": 0.8
+    }
+  },
+  {
+    "size_gb": 0.5,
+    "max_concurrent_replications": 1,
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 17.416,
+      "std": 0.5452,
+      "ci95_margin": 1.3545,
+      "ci95_low": 16.0615,
+      "ci95_high": 18.7705,
+      "min": 17.026,
+      "max": 18.039
+    },
+    "rereplication_time_sec": {
+      "n": 3,
+      "mean": 519.302,
+      "std": 27.7319,
+      "ci95_margin": 68.8953,
+      "ci95_low": 450.4067,
+      "ci95_high": 588.1973,
+      "min": 495.209,
+      "max": 549.616
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 536.718,
+      "std": 27.7094,
+      "ci95_margin": 68.8395,
+      "ci95_low": 467.8785,
+      "ci95_high": 605.5575,
+      "min": 512.235,
+      "max": 566.799
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 0.7933,
+      "std": 0.0015,
+      "ci95_margin": 0.0038,
+      "ci95_low": 0.7895,
+      "ci95_high": 0.7971,
+      "min": 0.792,
+      "max": 0.795
+    }
+  },
+  {
+    "size_gb": 1.0,
+    "max_concurrent_replications": 1,
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 15.446,
+      "std": 2.9605,
+      "ci95_margin": 7.3548,
+      "ci95_low": 8.0912,
+      "ci95_high": 22.8008,
+      "min": 12.028,
+      "max": 17.203
+    },
+    "rereplication_time_sec": {
+      "n": 3,
+      "mean": 1003.5443,
+      "std": 41.7315,
+      "ci95_margin": 103.6753,
+      "ci95_low": 899.8691,
+      "ci95_high": 1107.2196,
+      "min": 957.015,
+      "max": 1037.662
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 1018.9907,
+      "std": 41.1161,
+      "ci95_margin": 102.1462,
+      "ci95_low": 916.8444,
+      "ci95_high": 1121.1369,
+      "min": 974.122,
+      "max": 1054.865
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 0.7903,
+      "std": 0.0006,
+      "ci95_margin": 0.0014,
+      "ci95_low": 0.7889,
+      "ci95_high": 0.7918,
+      "min": 0.79,
+      "max": 0.791
+    }
+  },
+  {
+    "size_gb": 0.25,
+    "max_concurrent_replications": 4,
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 15.342,
+      "std": 2.9428,
+      "ci95_margin": 7.3108,
+      "ci95_low": 8.0312,
+      "ci95_high": 22.6528,
+      "min": 11.944,
+      "max": 17.047
+    },
+    "rereplication_time_sec": {
+      "n": 3,
+      "mean": 67.4953,
+      "std": 10.4172,
+      "ci95_margin": 25.88,
+      "ci95_low": 41.6154,
+      "ci95_high": 93.3753,
+      "min": 56.81,
+      "max": 77.622
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 82.8373,
+      "std": 10.6984,
+      "ci95_margin": 26.5785,
+      "ci95_low": 56.2588,
+      "ci95_high": 109.4158,
+      "min": 73.845,
+      "max": 94.669
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 3.2713,
+      "std": 0.1197,
+      "ci95_margin": 0.2974,
+      "ci95_low": 2.9739,
+      "ci95_high": 3.5688,
+      "min": 3.143,
+      "max": 3.38
+    }
+  },
+  {
+    "size_gb": 0.5,
+    "max_concurrent_replications": 4,
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 12.9427,
+      "std": 0.0573,
+      "ci95_margin": 0.1424,
+      "ci95_low": 12.8002,
+      "ci95_high": 13.0851,
+      "min": 12.897,
+      "max": 13.007
+    },
+    "rereplication_time_sec": {
+      "n": 3,
+      "mean": 128.5863,
+      "std": 9.0212,
+      "ci95_margin": 22.4117,
+      "ci95_low": 106.1746,
+      "ci95_high": 150.9981,
+      "min": 123.332,
+      "max": 139.003
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 141.529,
+      "std": 9.077,
+      "ci95_margin": 22.5504,
+      "ci95_low": 118.9786,
+      "ci95_high": 164.0794,
+      "min": 136.229,
+      "max": 152.01
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 3.1947,
+      "std": 0.0406,
+      "ci95_margin": 0.101,
+      "ci95_low": 3.0937,
+      "ci95_high": 3.2957,
+      "min": 3.165,
+      "max": 3.241
+    }
+  },
+  {
+    "size_gb": 1.0,
+    "max_concurrent_replications": 4,
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 15.7517,
+      "std": 2.4284,
+      "ci95_margin": 6.033,
+      "ci95_low": 9.7187,
+      "ci95_high": 21.7846,
+      "min": 12.949,
+      "max": 17.23
+    },
+    "rereplication_time_sec": {
+      "n": 3,
+      "mean": 230.453,
+      "std": 3.0619,
+      "ci95_margin": 7.6069,
+      "ci95_low": 222.8461,
+      "ci95_high": 238.0599,
+      "min": 226.93,
+      "max": 232.473
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 246.2043,
+      "std": 3.0632,
+      "ci95_margin": 7.6099,
+      "ci95_low": 238.5944,
+      "ci95_high": 253.8143,
+      "min": 244.005,
+      "max": 249.703
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 3.1533,
+      "std": 0.0206,
+      "ci95_margin": 0.0511,
+      "ci95_low": 3.1023,
+      "ci95_high": 3.2044,
+      "min": 3.132,
+      "max": 3.173
+    }
+  },
+  {
+    "size_gb": 0.25,
+    "max_concurrent_replications": 8,
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 15.6717,
+      "std": 3.3085,
+      "ci95_margin": 8.2194,
+      "ci95_low": 7.4522,
+      "ci95_high": 23.8911,
+      "min": 11.899,
+      "max": 18.079
+    },
+    "rereplication_time_sec": {
+      "n": 3,
+      "mean": 36.8157,
+      "std": 0.6578,
+      "ci95_margin": 1.6341,
+      "ci95_low": 35.1816,
+      "ci95_high": 38.4498,
+      "min": 36.059,
+      "max": 37.251
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 52.4873,
+      "std": 2.8903,
+      "ci95_margin": 7.1804,
+      "ci95_low": 45.3069,
+      "ci95_high": 59.6677,
+      "min": 49.15,
+      "max": 54.174
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 6.41,
+      "std": 0.3409,
+      "ci95_margin": 0.847,
+      "ci95_low": 5.563,
+      "ci95_high": 7.257,
+      "min": 6.121,
+      "max": 6.786
+    }
+  },
+  {
+    "size_gb": 0.5,
+    "max_concurrent_replications": 8,
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 17.408,
+      "std": 0.5759,
+      "ci95_margin": 1.4307,
+      "ci95_low": 15.9773,
+      "ci95_high": 18.8387,
+      "min": 17.045,
+      "max": 18.072
+    },
+    "rereplication_time_sec": {
+      "n": 3,
+      "mean": 61.169,
+      "std": 5.5406,
+      "ci95_margin": 13.7647,
+      "ci95_low": 47.4043,
+      "ci95_high": 74.9337,
+      "min": 57.843,
+      "max": 67.565
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 78.5767,
+      "std": 6.1156,
+      "ci95_margin": 15.1933,
+      "ci95_low": 63.3834,
+      "ci95_high": 93.77,
+      "min": 74.888,
+      "max": 85.636
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 6.3797,
+      "std": 0.1164,
+      "ci95_margin": 0.2892,
+      "ci95_low": 6.0904,
+      "ci95_high": 6.6689,
+      "min": 6.293,
+      "max": 6.512
+    }
+  },
+  {
+    "size_gb": 1.0,
+    "max_concurrent_replications": 8,
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 15.6357,
+      "std": 3.284,
+      "ci95_margin": 8.1585,
+      "ci95_low": 7.4772,
+      "ci95_high": 23.7942,
+      "min": 11.88,
+      "max": 17.967
+    },
+    "rereplication_time_sec": {
+      "n": 3,
+      "mean": 127.6867,
+      "std": 8.234,
+      "ci95_margin": 20.4561,
+      "ci95_low": 107.2306,
+      "ci95_high": 148.1428,
+      "min": 120.303,
+      "max": 136.566
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 143.3227,
+      "std": 5.589,
+      "ci95_margin": 13.885,
+      "ci95_low": 129.4377,
+      "ci95_high": 157.2077,
+      "min": 137.363,
+      "max": 148.447
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 6.215,
+      "std": 0.0626,
+      "ci95_margin": 0.1554,
+      "ci95_low": 6.0596,
+      "ci95_high": 6.3704,
+      "min": 6.151,
+      "max": 6.276
+    }
+  }
+]
