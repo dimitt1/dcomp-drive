@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import errno
 import os
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -60,7 +61,7 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     disks = DiskManager(read_mounts(os.environ["DISK_MOUNTS"]))
     async with httpx.AsyncClient(
-        timeout=20.0, follow_redirects=False, trust_env=False
+        timeout=settings.replication_timeout_sec, follow_redirects=False, trust_env=False
     ) as http:
         agent = NodeAgent(
             node_id=node_id,
@@ -74,7 +75,12 @@ async def lifespan(app: FastAPI):
         async with asyncio.TaskGroup() as tasks:
             heartbeat = tasks.create_task(agent.heartbeat_loop())
             scrubbing = tasks.create_task(agent.scrub_loop())
-            logger.info("storage_node_started", node_id=node_id, disk_ids=list(disks.mounts))
+            logger.info(
+                "storage_node_started",
+                node_id=node_id,
+                disk_ids=list(disks.mounts),
+                http_timeout_sec=settings.replication_timeout_sec,
+            )
             try:
                 yield
             finally:
@@ -111,12 +117,37 @@ async def put_block(
     expected_hash: Annotated[str, Query(pattern=SHA256_PATTERN)],
 ) -> dict:
     agent: NodeAgent = request.app.state.agent
+    started = time.perf_counter()
     try:
         size = await agent.disks.write(disk_id, block_id, request.stream(), expected_hash)
     except HashMismatch as exc:
+        logger.warning(
+            "block_put_rejected",
+            node_id=agent.node_id,
+            block_id=block_id,
+            disk_id=disk_id,
+            reason="hash_mismatch",
+            status_code=422,
+        )
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except BlockConflict as exc:
+        logger.warning(
+            "block_put_rejected",
+            node_id=agent.node_id,
+            block_id=block_id,
+            disk_id=disk_id,
+            reason="conflict",
+            status_code=409,
+        )
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    logger.info(
+        "block_put",
+        node_id=agent.node_id,
+        block_id=block_id,
+        disk_id=disk_id,
+        size_bytes=size,
+        duration_ms=round((time.perf_counter() - started) * 1000.0, 2),
+    )
     return {"block_id": block_id, "disk_id": disk_id, "size_bytes": size}
 
 
@@ -146,7 +177,16 @@ async def download_chunks(block: BinaryIO) -> AsyncIterator[bytes]:
 @app.get("/blocks/{block_id}")
 async def get_block(request: Request, block_id: UUID, disk_id: str) -> StreamingResponse:
     agent: NodeAgent = request.app.state.agent
+    started = time.perf_counter()
     block, size, digest = await open_block(agent, disk_id, block_id)
+    logger.info(
+        "block_get",
+        node_id=agent.node_id,
+        block_id=block_id,
+        disk_id=disk_id,
+        size_bytes=size,
+        open_ms=round((time.perf_counter() - started) * 1000.0, 2),
+    )
     return StreamingResponse(
         download_chunks(block),
         media_type=BINARY,
@@ -159,6 +199,7 @@ async def get_block(request: Request, block_id: UUID, disk_id: str) -> Streaming
 async def delete_block(request: Request, block_id: UUID, disk_id: str) -> Response:
     agent: NodeAgent = request.app.state.agent
     await to_thread.run_sync(agent.disks.delete, disk_id, block_id)
+    logger.info("block_delete", node_id=agent.node_id, block_id=block_id, disk_id=disk_id)
     return Response(status_code=204)
 
 
@@ -182,6 +223,15 @@ async def check_target(agent: NodeAgent, order: ReplicationRequest) -> None:
 @app.post("/blocks/replicate")
 async def replicate_block(request: Request, order: ReplicationRequest) -> dict:
     agent: NodeAgent = request.app.state.agent
+    started = time.perf_counter()
+    logger.info(
+        "replication_started",
+        node_id=agent.node_id,
+        block_id=order.block_id,
+        source_disk_id=order.source_disk_id,
+        target_node_url=str(order.target_node_url),
+        target_disk_id=order.target_disk_id,
+    )
     await check_target(agent, order)
     block, size, digest = await open_block(agent, order.source_disk_id, order.block_id)
     with block:
@@ -199,10 +249,22 @@ async def replicate_block(request: Request, order: ReplicationRequest) -> dict:
         except httpx.HTTPError as exc:
             logger.warning(
                 "replication_failed",
+                node_id=agent.node_id,
                 block_id=order.block_id,
                 target_disk_id=order.target_disk_id,
                 error=str(exc),
+                duration_ms=round((time.perf_counter() - started) * 1000.0, 2),
             )
             raise HTTPException(status_code=502, detail="O destino não confirmou a réplica.") from exc
 
+    elapsed = time.perf_counter() - started
+    logger.info(
+        "replication_completed",
+        node_id=agent.node_id,
+        block_id=order.block_id,
+        target_disk_id=order.target_disk_id,
+        size_bytes=size,
+        duration_ms=round(elapsed * 1000.0, 2),
+        throughput_mb_s=round(size / (1024 * 1024) / elapsed, 3) if elapsed > 0 else None,
+    )
     return {"block_id": order.block_id, "target_disk_id": order.target_disk_id, "size_bytes": size}
