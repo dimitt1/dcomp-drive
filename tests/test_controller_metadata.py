@@ -694,3 +694,16 @@ async def test_directory_replication_inheritance_and_draining_corruption_recover
 
 
 
+
+@pytest.mark.asyncio
+async def test_directory_persists_after_reopening_database(client: AsyncClient) -> None:
+    """O controlador reencontra o diretório e seu fator N em uma nova conexão."""
+    response = await client.post("/dirs", json={"path": "/persistencia", "replication_target": 2})
+    response.raise_for_status()
+    await close_db()
+    configure_database()
+    await init_db()
+    metadata = await client.get("/files/metadata", params={"path": "/persistencia"})
+    metadata.raise_for_status()
+    assert metadata.json()["is_dir"]
+    assert metadata.json()["replication_target"] == 2

@@ -1,0 +1,65 @@
+[
+  {
+    "classe": "pequenos",
+    "arquivo": "pequenos/1024-0.bin",
+    "bytes": 1024,
+    "sha256": "768f36fd4df5d01eebfa366c9a10487168ea59e7ddf541a0b93e113a208f2ebb",
+    "semente": 20261129
+  },
+  {
+    "classe": "pequenos",
+    "arquivo": "pequenos/32768-0.bin",
+    "bytes": 32768,
+    "sha256": "e93258b0644a4653b5ca0f009995ff04b9d821dbae092d1756a2170f5a664fc5",
+    "semente": 20261129
+  },
+  {
+    "classe": "pequenos",
+    "arquivo": "pequenos/102400-0.bin",
+    "bytes": 102400,
+    "sha256": "7df1fbbe4451f029a6e61ebad9caacc1e9ea2bfd3a46c14f00732441faaf8a80",
+    "semente": 20261129
+  },
+  {
+    "classe": "medios",
+    "arquivo": "medios/1048576-0.bin",
+    "bytes": 1048576,
+    "sha256": "e4a5b984413e84b808d1709ef9e252605ea66b7a8b1b9f4d7c32cb918de0d9cc",
+    "semente": 20261129
+  },
+  {
+    "classe": "medios",
+    "arquivo": "medios/4194304-0.bin",
+    "bytes": 4194304,
+    "sha256": "40ae8446bea59019433d2f4d71ab49ae3d57b72fd071e02b957f56e7b06b27cb",
+    "semente": 20261129
+  },
+  {
+    "classe": "medios",
+    "arquivo": "medios/10485760-0.bin",
+    "bytes": 10485760,
+    "sha256": "0ccd6a17cd38fd3912f225b9ac9636e6156c620b1bdc1b2eb6eba101add2db31",
+    "semente": 20261129
+  },
+  {
+    "classe": "grandes",
+    "arquivo": "grandes/104857600-0.bin",
+    "bytes": 104857600,
+    "sha256": "a496b70f5031329e4ffe55a94218b7a2f70286c3d3a884dac5754dee41b9570f",
+    "semente": 20261129
+  },
+  {
+    "classe": "grandes",
+    "arquivo": "grandes/268435456-0.bin",
+    "bytes": 268435456,
+    "sha256": "d2f0c1a63158d9094394330543e254c92e084bb5015879a20ae176433c903c99",
+    "semente": 20261129
+  },
+  {
+    "classe": "grandes",
+    "arquivo": "grandes/1073741824-0.bin",
+    "bytes": 1073741824,
+    "sha256": "969b210d8539b3bb32747cbc6dc2089ce89164b65831d141c03619ab0ab397db",
+    "semente": 20261129
+  }
+]

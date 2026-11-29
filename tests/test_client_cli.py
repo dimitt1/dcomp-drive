@@ -45,3 +45,23 @@ def test_ls_accepts_optional_positional_path(monkeypatch):
         assert result.exit_code == 0, result.output
         assert json.loads(result.stdout)["path"] == seen[-1]
     assert seen == ["/", "/dados"]
+
+def test_cli_logs_are_structured_and_json_output_is_parseable(monkeypatch):
+    from io import StringIO
+    from src.client import cli
+    from src.common.logger import get_logger
+
+    stream = StringIO()
+    monkeypatch.setattr(cli, "logger", get_logger("test.cli.rf12", stream=stream))
+
+    async def list_directory(self, path):
+        return {"path": path, "entries": []}
+
+    monkeypatch.setattr("src.client.transfer.DriveClient.ls", list_directory)
+    result = CliRunner().invoke(app, ["--json", "ls", "/dados"])
+    assert result.exit_code == 0
+    assert json.loads(result.stdout)["path"] == "/dados"
+    events = [json.loads(line) for line in stream.getvalue().splitlines()]
+    assert [e["event"] for e in events] == ["command_started", "command_completed"]
+    assert all(e["operation"] == "ls" and e["timestamp"] for e in events)
+    assert events[-1]["duration_ms"] >= 0
