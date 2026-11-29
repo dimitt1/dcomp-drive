@@ -1,0 +1,128 @@
+services:
+  node-6:
+    build: .
+    container_name: dcomp-node-6
+    command: uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8006
+    ports: ["8006:8006"]
+    environment:
+      - NODE_ID=node-6
+      - MACHINE_ID=machine-6
+      - HOST_URL=http://node-6:8006
+      - CONTROLLER_URL=http://controller:8000
+      - DISK_MOUNTS=node-6:disk-a=/data/disk_a,node-6:disk-b=/data/disk_b
+    volumes:
+      - node6_disk_a:/data/disk_a
+      - node6_disk_b:/data/disk_b
+    depends_on: [controller]
+
+  node-7:
+    build: .
+    container_name: dcomp-node-7
+    command: uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8007
+    ports: ["8007:8007"]
+    environment:
+      - NODE_ID=node-7
+      - MACHINE_ID=machine-7
+      - HOST_URL=http://node-7:8007
+      - CONTROLLER_URL=http://controller:8000
+      - DISK_MOUNTS=node-7:disk-a=/data/disk_a,node-7:disk-b=/data/disk_b
+    volumes:
+      - node7_disk_a:/data/disk_a
+      - node7_disk_b:/data/disk_b
+    depends_on: [controller]
+
+  node-8:
+    build: .
+    container_name: dcomp-node-8
+    command: uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8008
+    ports: ["8008:8008"]
+    environment:
+      - NODE_ID=node-8
+      - MACHINE_ID=machine-8
+      - HOST_URL=http://node-8:8008
+      - CONTROLLER_URL=http://controller:8000
+      - DISK_MOUNTS=node-8:disk-a=/data/disk_a,node-8:disk-b=/data/disk_b
+    volumes:
+      - node8_disk_a:/data/disk_a
+      - node8_disk_b:/data/disk_b
+    depends_on: [controller]
+
+  node-9:
+    build: .
+    container_name: dcomp-node-9
+    command: uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8009
+    ports: ["8009:8009"]
+    environment:
+      - NODE_ID=node-9
+      - MACHINE_ID=machine-9
+      - HOST_URL=http://node-9:8009
+      - CONTROLLER_URL=http://controller:8000
+      - DISK_MOUNTS=node-9:disk-a=/data/disk_a,node-9:disk-b=/data/disk_b
+    volumes:
+      - node9_disk_a:/data/disk_a
+      - node9_disk_b:/data/disk_b
+    depends_on: [controller]
+
+  node-10:
+    build: .
+    container_name: dcomp-node-10
+    command: uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8010
+    ports: ["8010:8010"]
+    environment:
+      - NODE_ID=node-10
+      - MACHINE_ID=machine-10
+      - HOST_URL=http://node-10:8010
+      - CONTROLLER_URL=http://controller:8000
+      - DISK_MOUNTS=node-10:disk-a=/data/disk_a,node-10:disk-b=/data/disk_b
+    volumes:
+      - node10_disk_a:/data/disk_a
+      - node10_disk_b:/data/disk_b
+    depends_on: [controller]
+
+  node-11:
+    build: .
+    container_name: dcomp-node-11
+    command: uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8011
+    ports: ["8011:8011"]
+    environment:
+      - NODE_ID=node-11
+      - MACHINE_ID=machine-11
+      - HOST_URL=http://node-11:8011
+      - CONTROLLER_URL=http://controller:8000
+      - DISK_MOUNTS=node-11:disk-a=/data/disk_a,node-11:disk-b=/data/disk_b
+    volumes:
+      - node11_disk_a:/data/disk_a
+      - node11_disk_b:/data/disk_b
+    depends_on: [controller]
+
+  node-12:
+    build: .
+    container_name: dcomp-node-12
+    command: uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8012
+    ports: ["8012:8012"]
+    environment:
+      - NODE_ID=node-12
+      - MACHINE_ID=machine-12
+      - HOST_URL=http://node-12:8012
+      - CONTROLLER_URL=http://controller:8000
+      - DISK_MOUNTS=node-12:disk-a=/data/disk_a,node-12:disk-b=/data/disk_b
+    volumes:
+      - node12_disk_a:/data/disk_a
+      - node12_disk_b:/data/disk_b
+    depends_on: [controller]
+
+volumes:
+  node6_disk_a:
+  node6_disk_b:
+  node7_disk_a:
+  node7_disk_b:
+  node8_disk_a:
+  node8_disk_b:
+  node9_disk_a:
+  node9_disk_b:
+  node10_disk_a:
+  node10_disk_b:
+  node11_disk_a:
+  node11_disk_b:
+  node12_disk_a:
+  node12_disk_b:
