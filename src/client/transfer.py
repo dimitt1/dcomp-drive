@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import sys
 import hashlib
 import os
 import re
@@ -20,6 +21,7 @@ from src.client.chunker import (
     encryption_key,
     prepare_file,
 )
+from src.common.logger import get_logger
 from src.common.config import Settings, get_settings
 from src.common.schemas import (
     ConfirmedReplicaItem,
@@ -36,6 +38,9 @@ from src.common.schemas import (
     ReplicaStatus,
     ReportCorruptionRequest,
 )
+
+
+logger = get_logger("client.transfer", stream=sys.stderr)
 
 
 class ClientError(Exception):
@@ -219,6 +224,7 @@ class DriveClient:
         encrypt: bool | None = None,
         replication_target: int | None = None,
     ) -> FileCommitResponse:
+        logger.info("upload_started", path=destination)
         # Toda a preparação antecede o lease; arquivo grande não consome o lease em hashing.
         with prepare_file(source, self.settings, encrypt=encrypt) as prepared:
             request = FileAllocateRequest(
@@ -343,9 +349,12 @@ class DriveClient:
             )
             if result.sub_replicated_blocks:
                 self.warnings.append(result.message)
+            logger.info("upload_committed", path=destination, bytes=prepared.size_bytes,
+                        blocks=len(blocks), quorum=allocation.write_quorum)
             return result
 
     async def _report(self, block, replica) -> None:
+        logger.warning("replica_corrupt", block_id=block.block_id, node_id=replica.node_id)
         payload = ReportCorruptionRequest(
             block_id=block.block_id,
             node_id=replica.node_id,
@@ -416,6 +425,7 @@ class DriveClient:
         )
 
     async def get(self, source: str, destination: str | Path) -> FileMetadataResponse:
+        logger.info("download_started", path=source)
         metadata = await self._control(
             "GET",
             "/files/metadata",
@@ -497,4 +507,5 @@ class DriveClient:
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
+        logger.info("download_verified", path=source, bytes=metadata.size_bytes, blocks=len(blocks))
         return metadata

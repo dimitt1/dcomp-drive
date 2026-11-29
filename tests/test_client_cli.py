@@ -1,5 +1,7 @@
 """Valida parsing e mensagens da CLI sem depender dos servidores."""
 
+import json
+
 import pytest
 from typer.testing import CliRunner
 
@@ -41,4 +43,5 @@ def test_ls_accepts_optional_positional_path(monkeypatch):
     for arguments in (["--json", "ls"], ["--json", "ls", "/dados"]):
         result = runner.invoke(app, arguments)
         assert result.exit_code == 0, result.output
+        assert json.loads(result.stdout)["path"] == seen[-1]
     assert seen == ["/", "/dados"]

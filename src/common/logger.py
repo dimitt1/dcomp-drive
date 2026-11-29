@@ -6,7 +6,7 @@ import json
 import logging
 import sys
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, TextIO
 
 
 class StructuredJsonFormatter(logging.Formatter):
@@ -34,11 +34,11 @@ class StructuredJsonFormatter(logging.Formatter):
 class ComponentLogger:
     """Wrapper para emissão de logs estruturados por componente (RF12)."""
 
-    def __init__(self, component: str) -> None:
+    def __init__(self, component: str, stream: TextIO | None = None) -> None:
         self.component = component
         self._logger = logging.getLogger(f"dcomp_drive.{component}")
         if not self._logger.handlers:
-            handler = logging.StreamHandler(sys.stdout)
+            handler = logging.StreamHandler(stream if stream is not None else sys.stdout)
             handler.setFormatter(StructuredJsonFormatter())
             self._logger.addHandler(handler)
             self._logger.setLevel(logging.INFO)
@@ -63,6 +63,6 @@ class ComponentLogger:
         )
 
 
-def get_logger(component: str) -> ComponentLogger:
+def get_logger(component: str, *, stream: TextIO | None = None) -> ComponentLogger:
     """Retorna um logger estruturado para o componente informado."""
-    return ComponentLogger(component)
+    return ComponentLogger(component, stream)
