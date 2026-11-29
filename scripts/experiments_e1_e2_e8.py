@@ -333,13 +333,13 @@ def salvar_csv_resumo(out_dir: Path, tudo: dict[str, Any]) -> None:
 
 
 async def _main() -> None:
-    parser = argparse.ArgumentParser(description="Executa experimentos E1, E2 e E8 do DComp Drive (Caio).")
+    parser = argparse.ArgumentParser(description="Executa experimentos E1, E2 e E8 do DComp Drive.")
     parser.add_argument("--controller-url", default="http://localhost:8000")
     parser.add_argument("--experiments", nargs="+", choices=["E1", "E2", "E8"], default=["E1", "E2", "E8"])
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--file-mb", type=int, default=4)
     parser.add_argument("--e1-files-per-run", type=int, default=6)
-    parser.add_argument("--output-dir", type=Path, default=Path("results/experiments_caio"))
+    parser.add_argument("--output-dir", type=Path, default=Path("experiments/e1_e2_e8"))
     args = parser.parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -352,7 +352,7 @@ async def _main() -> None:
     if "E8" in args.experiments:
         tudo["E8"] = await executar_e8(args.controller_url, args.runs, args.file_mb)
 
-    (args.output_dir / "experiments_caio.json").write_text(
+    (args.output_dir / "experiments_e1_e2_e8.json").write_text(
         json.dumps(tudo, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     salvar_csv_resumo(args.output_dir, tudo)
