@@ -1,0 +1,24 @@
+{
+  "id": "7fd40ebbe0a1",
+  "raiz": "/experimentos-7fd40ebbe0a1",
+  "commit": "46cf00b975cfd5bece9d3b38372d5ee3b5c611a3",
+  "inicio_utc": "2026-11-29T15:33:46Z",
+  "repeticoes": 3,
+  "warmup": 1,
+  "contagens": [
+    1000,
+    10000,
+    100000
+  ],
+  "url": "http://127.0.0.1:28000",
+  "controller": "pericles-drive-controller-1",
+  "experimentos": [
+    "E4"
+  ],
+  "iostat": {
+    "available": false,
+    "reason": "iostat executable not found on host"
+  },
+  "preparo_e4": "lote",
+  "arquivos_por_diretorio_e4": 1000
+}
