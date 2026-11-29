@@ -256,6 +256,7 @@ async def test_report_corruption_and_file_delete_physical_blocks(
         target_node_url,
         target_disk_id,
         expected_hash,
+        block_size_bytes=0,
     ):
         replicated_calls.append((str(block_id), target_node_id, target_disk_id))
 
@@ -639,6 +640,7 @@ async def test_directory_replication_inheritance_and_draining_corruption_recover
         target_node_url,
         target_disk_id,
         expected_hash,
+        block_size_bytes=0,
     ):
         replicated_sources.append(source_node_url)
 
