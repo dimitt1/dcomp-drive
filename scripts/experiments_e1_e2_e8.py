@@ -339,7 +339,7 @@ async def _main() -> None:
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--file-mb", type=int, default=4)
     parser.add_argument("--e1-files-per-run", type=int, default=6)
-    parser.add_argument("--output-dir", type=Path, default=Path("experiments/e1_e2_e8"))
+    parser.add_argument("--output-dir", type=Path, default=Path("results/experiments_e1_e2_e8"))
     args = parser.parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
