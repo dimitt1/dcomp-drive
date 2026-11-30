@@ -1,0 +1,386 @@
+{
+  "single_node_crash": {
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 11.9295,
+      "std": 0.1286,
+      "ci95_margin": 0.3195,
+      "ci95_low": 11.61,
+      "ci95_high": 12.249,
+      "min": 11.8348,
+      "max": 12.0759
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 2.2044,
+      "std": 0.0863,
+      "ci95_margin": 0.2144,
+      "ci95_low": 1.99,
+      "ci95_high": 2.4189,
+      "min": 2.1545,
+      "max": 2.3041
+    },
+    "vulnerability_window_sec": {
+      "n": 3,
+      "mean": 14.1339,
+      "std": 0.2142,
+      "ci95_margin": 0.5321,
+      "ci95_low": 13.6019,
+      "ci95_high": 14.666,
+      "min": 13.9895,
+      "max": 14.38
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 0.9082,
+      "std": 0.0348,
+      "ci95_margin": 0.0864,
+      "ci95_low": 0.8217,
+      "ci95_high": 0.9946,
+      "min": 0.868,
+      "max": 0.9283
+    },
+    "availability_pct": {
+      "n": 3,
+      "mean": 100.0,
+      "std": 0.0,
+      "ci95_margin": 0.0,
+      "ci95_low": 100.0,
+      "ci95_high": 100.0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "load_p95_latency_ms": {
+      "n": 3,
+      "mean": 42.477,
+      "std": 1.1358,
+      "ci95_margin": 2.8218,
+      "ci95_low": 39.6552,
+      "ci95_high": 45.2988,
+      "min": 41.168,
+      "max": 43.202
+    }
+  },
+  "two_nodes_crash": {
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 15.3791,
+      "std": 3.0925,
+      "ci95_margin": 7.6828,
+      "ci95_low": 7.6963,
+      "ci95_high": 23.062,
+      "min": 11.8085,
+      "max": 17.2037
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 3.3212,
+      "std": 1.8994,
+      "ci95_margin": 4.7188,
+      "ci95_low": -1.3976,
+      "ci95_high": 8.04,
+      "min": 2.1344,
+      "max": 5.5119
+    },
+    "vulnerability_window_sec": {
+      "n": 3,
+      "mean": 18.7004,
+      "std": 1.2021,
+      "ci95_margin": 2.9865,
+      "ci95_low": 15.7139,
+      "ci95_high": 21.6869,
+      "min": 17.3205,
+      "max": 19.521
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 1.442,
+      "std": 0.6247,
+      "ci95_margin": 1.5519,
+      "ci95_low": -0.11,
+      "ci95_high": 2.9939,
+      "min": 0.7257,
+      "max": 1.874
+    },
+    "availability_pct": {
+      "n": 3,
+      "mean": 100.0,
+      "std": 0.0,
+      "ci95_margin": 0.0,
+      "ci95_low": 100.0,
+      "ci95_high": 100.0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "load_p95_latency_ms": {
+      "n": 3,
+      "mean": 43.9753,
+      "std": 1.0407,
+      "ci95_margin": 2.5855,
+      "ci95_low": 41.3898,
+      "ci95_high": 46.5608,
+      "min": 43.041,
+      "max": 45.097
+    }
+  },
+  "corruption_read": {
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 19.8995,
+      "std": 30.0982,
+      "ci95_margin": 74.7742,
+      "ci95_low": -54.8747,
+      "ci95_high": 94.6738,
+      "min": 2.4522,
+      "max": 54.6539
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 1.9701,
+      "std": 0.1622,
+      "ci95_margin": 0.403,
+      "ci95_low": 1.567,
+      "ci95_high": 2.3731,
+      "min": 1.834,
+      "max": 2.1496
+    },
+    "vulnerability_window_sec": {
+      "n": 3,
+      "mean": 21.8695,
+      "std": 30.2536,
+      "ci95_margin": 75.1602,
+      "ci95_low": -53.2907,
+      "ci95_high": 97.0298,
+      "min": 4.3787,
+      "max": 56.8034
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 0.2549,
+      "std": 0.0204,
+      "ci95_margin": 0.0507,
+      "ci95_low": 0.2042,
+      "ci95_high": 0.3056,
+      "min": 0.2326,
+      "max": 0.2726
+    },
+    "availability_pct": {
+      "n": 3,
+      "mean": 100.0,
+      "std": 0.0,
+      "ci95_margin": 0.0,
+      "ci95_low": 100.0,
+      "ci95_high": 100.0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "load_p95_latency_ms": {
+      "n": 3,
+      "mean": 725.824,
+      "std": 1023.353,
+      "ci95_margin": 2542.355,
+      "ci95_low": -1816.531,
+      "ci95_high": 3268.179,
+      "min": 32.254,
+      "max": 1901.145
+    }
+  },
+  "corruption_scrub": {
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 2.8591,
+      "std": 0.0246,
+      "ci95_margin": 0.0611,
+      "ci95_low": 2.7979,
+      "ci95_high": 2.9202,
+      "min": 2.8347,
+      "max": 2.8839
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 1.5538,
+      "std": 0.0217,
+      "ci95_margin": 0.0538,
+      "ci95_low": 1.5,
+      "ci95_high": 1.6077,
+      "min": 1.5384,
+      "max": 1.5786
+    },
+    "vulnerability_window_sec": {
+      "n": 3,
+      "mean": 4.4129,
+      "std": 0.0301,
+      "ci95_margin": 0.0748,
+      "ci95_low": 4.3381,
+      "ci95_high": 4.4877,
+      "min": 4.3792,
+      "max": 4.4372
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 0.3218,
+      "std": 0.0045,
+      "ci95_margin": 0.0111,
+      "ci95_low": 0.3107,
+      "ci95_high": 0.3329,
+      "min": 0.3167,
+      "max": 0.325
+    },
+    "availability_pct": {
+      "n": 3,
+      "mean": 100.0,
+      "std": 0.0,
+      "ci95_margin": 0.0,
+      "ci95_low": 100.0,
+      "ci95_high": 100.0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "load_p95_latency_ms": {
+      "n": 3,
+      "mean": 1061.607,
+      "std": 803.6184,
+      "ci95_margin": 1996.4599,
+      "ci95_low": -934.8529,
+      "ci95_high": 3058.0669,
+      "min": 133.67,
+      "max": 1527.078
+    }
+  },
+  "node_return_reconciliation": {
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 16.9926,
+      "std": 0.239,
+      "ci95_margin": 0.5937,
+      "ci95_low": 16.3989,
+      "ci95_high": 17.5863,
+      "min": 16.7192,
+      "max": 17.1619
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 0.2489,
+      "std": 0.3148,
+      "ci95_margin": 0.7821,
+      "ci95_low": -0.5333,
+      "ci95_high": 1.031,
+      "min": 0.0663,
+      "max": 0.6124
+    },
+    "vulnerability_window_sec": {
+      "n": 3,
+      "mean": 17.2415,
+      "std": 0.0849,
+      "ci95_margin": 0.211,
+      "ci95_low": 17.0304,
+      "ci95_high": 17.4525,
+      "min": 17.1629,
+      "max": 17.3316
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 20.9608,
+      "std": 15.3291,
+      "ci95_margin": 38.0827,
+      "ci95_low": -17.1218,
+      "ci95_high": 59.0435,
+      "min": 3.2656,
+      "max": 30.183
+    },
+    "availability_pct": {
+      "n": 3,
+      "mean": 100.0,
+      "std": 0.0,
+      "ci95_margin": 0.0,
+      "ci95_low": 100.0,
+      "ci95_high": 100.0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "load_p95_latency_ms": {
+      "n": 3,
+      "mean": 15918.004,
+      "std": 1388.0416,
+      "ci95_margin": 3448.3647,
+      "ci95_low": 12469.6393,
+      "ci95_high": 19366.3687,
+      "min": 15099.88,
+      "max": 17520.659
+    }
+  },
+  "controller_restart": {
+    "runs": 3,
+    "integrity_all_passed": true,
+    "detection_time_sec": {
+      "n": 3,
+      "mean": 1.4166,
+      "std": 0.0034,
+      "ci95_margin": 0.0086,
+      "ci95_low": 1.408,
+      "ci95_high": 1.4251,
+      "min": 1.4141,
+      "max": 1.4205
+    },
+    "recovery_time_sec": {
+      "n": 3,
+      "mean": 2.2195,
+      "std": 0.0428,
+      "ci95_margin": 0.1063,
+      "ci95_low": 2.1132,
+      "ci95_high": 2.3258,
+      "min": 2.1771,
+      "max": 2.2627
+    },
+    "vulnerability_window_sec": {
+      "n": 3,
+      "mean": 3.6361,
+      "std": 0.0456,
+      "ci95_margin": 0.1132,
+      "ci95_low": 3.5229,
+      "ci95_high": 3.7493,
+      "min": 3.5922,
+      "max": 3.6832
+    },
+    "recovery_throughput_mb_per_sec": {
+      "n": 3,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95_margin": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "availability_pct": {
+      "n": 3,
+      "mean": 100.0,
+      "std": 0.0,
+      "ci95_margin": 0.0,
+      "ci95_low": 100.0,
+      "ci95_high": 100.0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "load_p95_latency_ms": {
+      "n": 3,
+      "mean": 81.9997,
+      "std": 35.0162,
+      "ci95_margin": 86.9921,
+      "ci95_low": -4.9924,
+      "ci95_high": 168.9917,
+      "min": 48.901,
+      "max": 118.661
+    }
+  }
+}

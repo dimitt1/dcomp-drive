@@ -1,0 +1,872 @@
+[
+  {
+    "experiment": "E9",
+    "run_index": 1,
+    "started_at": "2026-11-30T20:18:15.788903+00:00",
+    "files": 8,
+    "file_mb": 16,
+    "replicas": 3,
+    "victim": "node-1",
+    "replicated_bytes": 121634816,
+    "resource_capture_before_failure": {
+      "timestamp": "2026-11-30T20:18:55.459718+00:00",
+      "docker_stats": [
+        {
+          "timestamp": "2026-11-30T20:18:57.632121+00:00",
+          "name": "dcomp-node-3",
+          "cpu_perc": "0.12%",
+          "mem_usage": "53.55MiB / 14.97GiB",
+          "mem_perc": "0.35%",
+          "net_io": "124MB / 67.5MB",
+          "block_io": "5.09MB / 291MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:18:57.632158+00:00",
+          "name": "dcomp-node-5",
+          "cpu_perc": "0.12%",
+          "mem_usage": "52.08MiB / 14.97GiB",
+          "mem_perc": "0.34%",
+          "net_io": "80.1MB / 174kB",
+          "block_io": "10.8MB / 179MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:18:57.632174+00:00",
+          "name": "dcomp-node-2",
+          "cpu_perc": "0.12%",
+          "mem_usage": "54.98MiB / 14.97GiB",
+          "mem_perc": "0.36%",
+          "net_io": "100MB / 154MB",
+          "block_io": "6.16MB / 231MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:18:57.632187+00:00",
+          "name": "dcomp-node-1",
+          "cpu_perc": "0.42%",
+          "mem_usage": "60.02MiB / 14.97GiB",
+          "mem_perc": "0.39%",
+          "net_io": "164MB / 338MB",
+          "block_io": "418kB / 365MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:18:57.632200+00:00",
+          "name": "dcomp-node-4",
+          "cpu_perc": "0.46%",
+          "mem_usage": "57.76MiB / 14.97GiB",
+          "mem_perc": "0.38%",
+          "net_io": "91.6MB / 88MB",
+          "block_io": "0B / 212MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:18:57.632212+00:00",
+          "name": "dcomp-controller",
+          "cpu_perc": "1.51%",
+          "mem_usage": "79.52MiB / 14.97GiB",
+          "mem_perc": "0.52%",
+          "net_io": "1.7MB / 1.59MB",
+          "block_io": "0B / 0B"
+        },
+        {
+          "timestamp": "2026-11-30T20:18:57.632226+00:00",
+          "name": "dcomp-postgres",
+          "cpu_perc": "0.16%",
+          "mem_usage": "53.33MiB / 14.97GiB",
+          "mem_perc": "0.35%",
+          "net_io": "6.09MB / 9.5MB",
+          "block_io": "56.4MB / 130MB"
+        }
+      ],
+      "docker_top": [
+        {
+          "container_id": "0de12422886c6eb27447a3c4dc482bf203066114bc6a333dddb67d3b1983174d",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                235499              235475              9                   17:17               ?                   00:00:07            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.controller.main:app --host 0.0.0.0 --port 8000\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "860de9377e24c3e149e1810d6a246f062a12a96538e993b6fada5433a3b1acf2",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229991              229967              2                   17:14               ?                   00:00:06            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8001\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "6bdd5e163296c6e3e19b31d3f8efa554c51441ca7c51185ee97a9301985b9974",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229875              229851              1                   17:14               ?                   00:00:04            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8002\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "088ff8b1d7ee3df68e450bc2cd049c9bcc4370f9acfc0ed10eed893b3808b04e",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229082              229058              1                   17:13               ?                   00:00:04            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8003\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "065cd448c4253ecb3e5180b3b2b7b4fcedcf9a081d7bc4fb86075acf144f8070",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224973              224947              0                   17:10               ?                   00:00:04            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8004\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "cda18b3832d241ab4e9e6fde056b93fb6551a1f944ca9ed0bf5d96b184b8e2f4",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224634              224610              0                   17:10               ?                   00:00:03            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8005\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "ab3a894a74b1417baf19fb32964247ceada4d885355a078667bdfcdcf7876c61",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\n70                  224312              224287              0                   17:10               ?                   00:00:00            postgres\n70                  224423              224312              0                   17:10               ?                   00:00:00            postgres: checkpointer\n70                  224424              224312              0                   17:10               ?                   00:00:00            postgres: background writer\n70                  224426              224312              0                   17:10               ?                   00:00:00            postgres: walwriter\n70                  224427              224312              0                   17:10               ?                   00:00:00            postgres: autovacuum launcher\n70                  224428              224312              0                   17:10               ?                   00:00:00            postgres: logical replication launcher\n70                  235626              224312              0                   17:17               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(35240) idle\n70                  235627              224312              0                   17:17               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(35242) idle\n70                  236100              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45156) idle\n70                  236101              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45162) idle\n70                  236102              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45170) idle\n70                  236103              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45186) idle\n",
+          "stderr": ""
+        }
+      ],
+      "host_iostat": {
+        "available": false,
+        "reason": "iostat executable not found on host"
+      }
+    },
+    "fault_injected_at": "2026-11-30T20:19:23.140916+00:00",
+    "warmup_discarded_sec": 5.0,
+    "detected_at": "2026-11-30T20:19:40.245789+00:00",
+    "recovered_at": "2026-11-30T20:20:17.331937+00:00",
+    "resource_capture_after_recovery": {
+      "timestamp": "2026-11-30T20:20:17.331950+00:00",
+      "docker_stats": [
+        {
+          "timestamp": "2026-11-30T20:20:19.175450+00:00",
+          "name": "dcomp-node-3",
+          "cpu_perc": "0.49%",
+          "mem_usage": "58.42MiB / 14.97GiB",
+          "mem_perc": "0.38%",
+          "net_io": "125MB / 996MB",
+          "block_io": "5.09MB / 291MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:20:19.175473+00:00",
+          "name": "dcomp-node-5",
+          "cpu_perc": "0.11%",
+          "mem_usage": "52.86MiB / 14.97GiB",
+          "mem_perc": "0.34%",
+          "net_io": "88.5MB / 196kB",
+          "block_io": "10.8MB / 196MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:20:19.175479+00:00",
+          "name": "dcomp-node-2",
+          "cpu_perc": "77.64%",
+          "mem_usage": "65.14MiB / 14.97GiB",
+          "mem_perc": "0.42%",
+          "net_io": "163MB / 7.1GB",
+          "block_io": "6.16MB / 346MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:20:19.175485+00:00",
+          "name": "dcomp-node-4",
+          "cpu_perc": "0.13%",
+          "mem_usage": "58.45MiB / 14.97GiB",
+          "mem_perc": "0.38%",
+          "net_io": "154MB / 2.69GB",
+          "block_io": "0B / 336MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:20:19.175490+00:00",
+          "name": "dcomp-controller",
+          "cpu_perc": "13.06%",
+          "mem_usage": "80.5MiB / 14.97GiB",
+          "mem_perc": "0.53%",
+          "net_io": "7.95MB / 7.71MB",
+          "block_io": "0B / 0B"
+        },
+        {
+          "timestamp": "2026-11-30T20:20:19.175497+00:00",
+          "name": "dcomp-postgres",
+          "cpu_perc": "5.24%",
+          "mem_usage": "55.57MiB / 14.97GiB",
+          "mem_perc": "0.36%",
+          "net_io": "8.31MB / 15MB",
+          "block_io": "56.4MB / 143MB"
+        }
+      ],
+      "docker_top": [
+        {
+          "container_id": "0de12422886c6eb27447a3c4dc482bf203066114bc6a333dddb67d3b1983174d",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                235499              235475              12                  17:17               ?                   00:00:19            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.controller.main:app --host 0.0.0.0 --port 8000\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "6bdd5e163296c6e3e19b31d3f8efa554c51441ca7c51185ee97a9301985b9974",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229875              229851              8                   17:14               ?                   00:00:33            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8002\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "088ff8b1d7ee3df68e450bc2cd049c9bcc4370f9acfc0ed10eed893b3808b04e",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229082              229058              2                   17:13               ?                   00:00:08            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8003\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "065cd448c4253ecb3e5180b3b2b7b4fcedcf9a081d7bc4fb86075acf144f8070",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224973              224947              2                   17:10               ?                   00:00:15            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8004\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "cda18b3832d241ab4e9e6fde056b93fb6551a1f944ca9ed0bf5d96b184b8e2f4",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224634              224610              0                   17:10               ?                   00:00:04            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8005\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "ab3a894a74b1417baf19fb32964247ceada4d885355a078667bdfcdcf7876c61",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\n70                  224312              224287              0                   17:10               ?                   00:00:00            postgres\n70                  224423              224312              0                   17:10               ?                   00:00:00            postgres: checkpointer\n70                  224424              224312              0                   17:10               ?                   00:00:00            postgres: background writer\n70                  224426              224312              0                   17:10               ?                   00:00:00            postgres: walwriter\n70                  224427              224312              0                   17:10               ?                   00:00:00            postgres: autovacuum launcher\n70                  224428              224312              0                   17:10               ?                   00:00:00            postgres: logical replication launcher\n70                  235626              224312              0                   17:17               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(35240) idle\n70                  235627              224312              0                   17:17               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(35242) idle\n70                  236100              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45156) idle\n70                  236101              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45162) idle\n70                  236102              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45170) idle\n70                  236103              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45186) idle\n",
+          "stderr": ""
+        }
+      ],
+      "host_iostat": {
+        "available": false,
+        "reason": "iostat executable not found on host"
+      }
+    },
+    "detection_time_sec": 17.105,
+    "rereplication_time_sec": 37.086,
+    "recovery_time_sec": 54.191,
+    "recovery_throughput_mb_per_sec": 3.128,
+    "fault_t": 20.0,
+    "detect_t": 37.105,
+    "recovered_t": 74.192,
+    "duration_sec": 91.489,
+    "phases": {
+      "normal": {
+        "duration_sec": 20.0,
+        "ops": 213,
+        "ok_ops": 213,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 10.65,
+        "avg_latency_ms": 136.37,
+        "p95_latency_ms": 211.13
+      },
+      "failure": {
+        "duration_sec": 17.105,
+        "ops": 175,
+        "ok_ops": 175,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 10.231,
+        "avg_latency_ms": 145.29,
+        "p95_latency_ms": 178.3
+      },
+      "re_replication": {
+        "duration_sec": 37.086,
+        "ops": 399,
+        "ok_ops": 399,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 10.759,
+        "avg_latency_ms": 134.67,
+        "p95_latency_ms": 171.14
+      },
+      "recovered": {
+        "duration_sec": 17.298,
+        "ops": 194,
+        "ok_ops": 194,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 11.215,
+        "avg_latency_ms": 126.47,
+        "p95_latency_ms": 152.71
+      }
+    },
+    "load_observed_all_failure_phases": true,
+    "availability_during_failure_pct": 100.0,
+    "throughput_normal_ops_s": 10.65,
+    "p95_normal_ms": 211.13,
+    "p95_rereplication_ms": 171.14,
+    "throughput_rereplication_ops_s": 10.759,
+    "files_verified": 8,
+    "files_corrupted": 0,
+    "integrity_ok": true
+  },
+  {
+    "experiment": "E9",
+    "run_index": 2,
+    "started_at": "2026-11-30T20:20:37.955020+00:00",
+    "files": 8,
+    "file_mb": 16,
+    "replicas": 3,
+    "victim": "node-1",
+    "replicated_bytes": 130023424,
+    "resource_capture_before_failure": {
+      "timestamp": "2026-11-30T20:21:19.667891+00:00",
+      "docker_stats": [
+        {
+          "timestamp": "2026-11-30T20:21:21.759172+00:00",
+          "name": "dcomp-node-3",
+          "cpu_perc": "0.12%",
+          "mem_usage": "58.25MiB / 14.97GiB",
+          "mem_perc": "0.38%",
+          "net_io": "206MB / 1.19GB",
+          "block_io": "10.1MB / 462MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:21:21.759200+00:00",
+          "name": "dcomp-node-5",
+          "cpu_perc": "0.55%",
+          "mem_usage": "53.85MiB / 14.97GiB",
+          "mem_perc": "0.35%",
+          "net_io": "157MB / 255kB",
+          "block_io": "12.4MB / 341MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:21:21.759213+00:00",
+          "name": "dcomp-node-2",
+          "cpu_perc": "0.13%",
+          "mem_usage": "65.4MiB / 14.97GiB",
+          "mem_perc": "0.43%",
+          "net_io": "242MB / 9.96GB",
+          "block_io": "9.37MB / 510MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:21:21.759223+00:00",
+          "name": "dcomp-node-1",
+          "cpu_perc": "0.12%",
+          "mem_usage": "67.44MiB / 14.97GiB",
+          "mem_perc": "0.44%",
+          "net_io": "160MB / 58.9MB",
+          "block_io": "261MB / 342MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:21:21.759233+00:00",
+          "name": "dcomp-node-4",
+          "cpu_perc": "0.12%",
+          "mem_usage": "62.29MiB / 14.97GiB",
+          "mem_perc": "0.41%",
+          "net_io": "221MB / 2.76GB",
+          "block_io": "3.18MB / 482MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:21:21.759244+00:00",
+          "name": "dcomp-controller",
+          "cpu_perc": "0.89%",
+          "mem_usage": "85.32MiB / 14.97GiB",
+          "mem_perc": "0.56%",
+          "net_io": "10.6MB / 10.3MB",
+          "block_io": "0B / 0B"
+        },
+        {
+          "timestamp": "2026-11-30T20:21:21.759255+00:00",
+          "name": "dcomp-postgres",
+          "cpu_perc": "0.01%",
+          "mem_usage": "56.54MiB / 14.97GiB",
+          "mem_perc": "0.37%",
+          "net_io": "9.35MB / 17.3MB",
+          "block_io": "57.5MB / 167MB"
+        }
+      ],
+      "docker_top": [
+        {
+          "container_id": "0de12422886c6eb27447a3c4dc482bf203066114bc6a333dddb67d3b1983174d",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                235499              235475              12                  17:17               ?                   00:00:26            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.controller.main:app --host 0.0.0.0 --port 8000\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "860de9377e24c3e149e1810d6a246f062a12a96538e993b6fada5433a3b1acf2",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                238839              238814              6                   17:20               ?                   00:00:02            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8001\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "6bdd5e163296c6e3e19b31d3f8efa554c51441ca7c51185ee97a9301985b9974",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229875              229851              10                  17:14               ?                   00:00:45            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8002\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "088ff8b1d7ee3df68e450bc2cd049c9bcc4370f9acfc0ed10eed893b3808b04e",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229082              229058              2                   17:13               ?                   00:00:10            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8003\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "065cd448c4253ecb3e5180b3b2b7b4fcedcf9a081d7bc4fb86075acf144f8070",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224973              224947              2                   17:10               ?                   00:00:17            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8004\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "cda18b3832d241ab4e9e6fde056b93fb6551a1f944ca9ed0bf5d96b184b8e2f4",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224634              224610              0                   17:10               ?                   00:00:05            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8005\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "ab3a894a74b1417baf19fb32964247ceada4d885355a078667bdfcdcf7876c61",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\n70                  224312              224287              0                   17:10               ?                   00:00:00            postgres\n70                  224423              224312              0                   17:10               ?                   00:00:00            postgres: checkpointer\n70                  224424              224312              0                   17:10               ?                   00:00:00            postgres: background writer\n70                  224426              224312              0                   17:10               ?                   00:00:00            postgres: walwriter\n70                  224427              224312              0                   17:10               ?                   00:00:00            postgres: autovacuum launcher\n70                  224428              224312              0                   17:10               ?                   00:00:00            postgres: logical replication launcher\n70                  235626              224312              0                   17:17               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(35240) idle\n70                  235627              224312              0                   17:17               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(35242) idle\n70                  236100              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45156) idle\n70                  236101              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45162) idle\n70                  236102              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45170) idle\n70                  236103              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45186) idle\n",
+          "stderr": ""
+        }
+      ],
+      "host_iostat": {
+        "available": false,
+        "reason": "iostat executable not found on host"
+      }
+    },
+    "fault_injected_at": "2026-11-30T20:21:47.243043+00:00",
+    "warmup_discarded_sec": 5.0,
+    "detected_at": "2026-11-30T20:21:59.137834+00:00",
+    "recovered_at": "2026-11-30T20:22:35.748673+00:00",
+    "resource_capture_after_recovery": {
+      "timestamp": "2026-11-30T20:22:35.748686+00:00",
+      "docker_stats": [
+        {
+          "timestamp": "2026-11-30T20:22:36.875836+00:00",
+          "name": "dcomp-node-3",
+          "cpu_perc": "0.11%",
+          "mem_usage": "57.96MiB / 14.97GiB",
+          "mem_perc": "0.38%",
+          "net_io": "206MB / 1.21GB",
+          "block_io": "25.5MB / 462MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:22:36.875859+00:00",
+          "name": "dcomp-node-5",
+          "cpu_perc": "0.13%",
+          "mem_usage": "52.87MiB / 14.97GiB",
+          "mem_perc": "0.34%",
+          "net_io": "161MB / 272kB",
+          "block_io": "25MB / 350MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:22:36.875865+00:00",
+          "name": "dcomp-node-2",
+          "cpu_perc": "57.81%",
+          "mem_usage": "60.04MiB / 14.97GiB",
+          "mem_perc": "0.39%",
+          "net_io": "311MB / 15.2GB",
+          "block_io": "21.4MB / 642MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:22:36.875871+00:00",
+          "name": "dcomp-node-4",
+          "cpu_perc": "0.11%",
+          "mem_usage": "58.64MiB / 14.97GiB",
+          "mem_perc": "0.38%",
+          "net_io": "287MB / 4.89GB",
+          "block_io": "13.7MB / 622MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:22:36.875876+00:00",
+          "name": "dcomp-controller",
+          "cpu_perc": "7.72%",
+          "mem_usage": "86.23MiB / 14.97GiB",
+          "mem_perc": "0.56%",
+          "net_io": "15.6MB / 15.1MB",
+          "block_io": "0B / 0B"
+        },
+        {
+          "timestamp": "2026-11-30T20:22:36.875882+00:00",
+          "name": "dcomp-postgres",
+          "cpu_perc": "0.81%",
+          "mem_usage": "60.43MiB / 14.97GiB",
+          "mem_perc": "0.39%",
+          "net_io": "11.1MB / 21.7MB",
+          "block_io": "57.5MB / 182MB"
+        }
+      ],
+      "docker_top": [
+        {
+          "container_id": "0de12422886c6eb27447a3c4dc482bf203066114bc6a333dddb67d3b1983174d",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                235499              235475              12                  17:17               ?                   00:00:35            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.controller.main:app --host 0.0.0.0 --port 8000\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "6bdd5e163296c6e3e19b31d3f8efa554c51441ca7c51185ee97a9301985b9974",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229875              229851              12                  17:14               ?                   00:01:06            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8002\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "088ff8b1d7ee3df68e450bc2cd049c9bcc4370f9acfc0ed10eed893b3808b04e",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229082              229058              1                   17:13               ?                   00:00:10            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8003\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "065cd448c4253ecb3e5180b3b2b7b4fcedcf9a081d7bc4fb86075acf144f8070",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224973              224947              3                   17:10               ?                   00:00:25            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8004\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "cda18b3832d241ab4e9e6fde056b93fb6551a1f944ca9ed0bf5d96b184b8e2f4",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224634              224610              0                   17:10               ?                   00:00:05            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8005\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "ab3a894a74b1417baf19fb32964247ceada4d885355a078667bdfcdcf7876c61",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\n70                  224312              224287              0                   17:10               ?                   00:00:00            postgres\n70                  224423              224312              0                   17:10               ?                   00:00:00            postgres: checkpointer\n70                  224424              224312              0                   17:10               ?                   00:00:00            postgres: background writer\n70                  224426              224312              0                   17:10               ?                   00:00:00            postgres: walwriter\n70                  224427              224312              0                   17:10               ?                   00:00:00            postgres: autovacuum launcher\n70                  224428              224312              0                   17:10               ?                   00:00:00            postgres: logical replication launcher\n70                  235626              224312              0                   17:17               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(35240) idle\n70                  235627              224312              0                   17:17               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(35242) idle\n70                  236100              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45156) idle\n70                  236101              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45162) idle\n70                  236102              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45170) idle\n70                  236103              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45186) idle\n70                  240587              224312              0                   17:22               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(57506) idle\n",
+          "stderr": ""
+        }
+      ],
+      "host_iostat": {
+        "available": false,
+        "reason": "iostat executable not found on host"
+      }
+    },
+    "detection_time_sec": 11.895,
+    "rereplication_time_sec": 36.611,
+    "recovery_time_sec": 48.506,
+    "recovery_throughput_mb_per_sec": 3.387,
+    "fault_t": 20.001,
+    "detect_t": 31.896,
+    "recovered_t": 68.507,
+    "duration_sec": 85.025,
+    "phases": {
+      "normal": {
+        "duration_sec": 20.001,
+        "ops": 164,
+        "ok_ops": 164,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 8.2,
+        "avg_latency_ms": 194.17,
+        "p95_latency_ms": 301.5
+      },
+      "failure": {
+        "duration_sec": 11.895,
+        "ops": 103,
+        "ok_ops": 103,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 8.659,
+        "avg_latency_ms": 180.98,
+        "p95_latency_ms": 209.97
+      },
+      "re_replication": {
+        "duration_sec": 36.611,
+        "ops": 312,
+        "ok_ops": 312,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 8.522,
+        "avg_latency_ms": 183.64,
+        "p95_latency_ms": 233.22
+      },
+      "recovered": {
+        "duration_sec": 16.518,
+        "ops": 142,
+        "ok_ops": 142,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 8.597,
+        "avg_latency_ms": 180.1,
+        "p95_latency_ms": 203.55
+      }
+    },
+    "load_observed_all_failure_phases": true,
+    "availability_during_failure_pct": 100.0,
+    "throughput_normal_ops_s": 8.2,
+    "p95_normal_ms": 301.5,
+    "p95_rereplication_ms": 233.22,
+    "throughput_rereplication_ops_s": 8.522,
+    "files_verified": 8,
+    "files_corrupted": 0,
+    "integrity_ok": true
+  },
+  {
+    "experiment": "E9",
+    "run_index": 3,
+    "started_at": "2026-11-30T20:22:55.731484+00:00",
+    "files": 8,
+    "file_mb": 16,
+    "replicas": 3,
+    "victim": "node-1",
+    "replicated_bytes": 134217728,
+    "resource_capture_before_failure": {
+      "timestamp": "2026-11-30T20:23:38.158995+00:00",
+      "docker_stats": [
+        {
+          "timestamp": "2026-11-30T20:23:40.251586+00:00",
+          "name": "dcomp-node-3",
+          "cpu_perc": "0.74%",
+          "mem_usage": "58.86MiB / 14.97GiB",
+          "mem_perc": "0.38%",
+          "net_io": "281MB / 1.21GB",
+          "block_io": "38.6MB / 623MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:23:40.251636+00:00",
+          "name": "dcomp-node-5",
+          "cpu_perc": "0.18%",
+          "mem_usage": "52.88MiB / 14.97GiB",
+          "mem_perc": "0.34%",
+          "net_io": "228MB / 327kB",
+          "block_io": "29.7MB / 495MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:23:40.251657+00:00",
+          "name": "dcomp-node-2",
+          "cpu_perc": "0.17%",
+          "mem_usage": "59.4MiB / 14.97GiB",
+          "mem_perc": "0.39%",
+          "net_io": "398MB / 17.5GB",
+          "block_io": "25.1MB / 823MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:23:40.251675+00:00",
+          "name": "dcomp-node-1",
+          "cpu_perc": "0.53%",
+          "mem_usage": "76.11MiB / 14.97GiB",
+          "mem_perc": "0.50%",
+          "net_io": "152MB / 71.5MB",
+          "block_io": "15.9MB / 314MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:23:40.251692+00:00",
+          "name": "dcomp-node-4",
+          "cpu_perc": "0.15%",
+          "mem_usage": "60.18MiB / 14.97GiB",
+          "mem_perc": "0.39%",
+          "net_io": "347MB / 4.95GB",
+          "block_io": "25.6MB / 751MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:23:40.251709+00:00",
+          "name": "dcomp-controller",
+          "cpu_perc": "1.73%",
+          "mem_usage": "86.09MiB / 14.97GiB",
+          "mem_perc": "0.56%",
+          "net_io": "18MB / 17.5MB",
+          "block_io": "156kB / 0B"
+        },
+        {
+          "timestamp": "2026-11-30T20:23:40.251728+00:00",
+          "name": "dcomp-postgres",
+          "cpu_perc": "0.14%",
+          "mem_usage": "61.54MiB / 14.97GiB",
+          "mem_perc": "0.40%",
+          "net_io": "12.1MB / 23.8MB",
+          "block_io": "58.7MB / 201MB"
+        }
+      ],
+      "docker_top": [
+        {
+          "container_id": "0de12422886c6eb27447a3c4dc482bf203066114bc6a333dddb67d3b1983174d",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                235499              235475              11                  17:17               ?                   00:00:41            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.controller.main:app --host 0.0.0.0 --port 8000\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "860de9377e24c3e149e1810d6a246f062a12a96538e993b6fada5433a3b1acf2",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                241655              241630              5                   17:22               ?                   00:00:02            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8001\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "6bdd5e163296c6e3e19b31d3f8efa554c51441ca7c51185ee97a9301985b9974",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229875              229851              13                  17:14               ?                   00:01:16            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8002\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "088ff8b1d7ee3df68e450bc2cd049c9bcc4370f9acfc0ed10eed893b3808b04e",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229082              229058              1                   17:13               ?                   00:00:11            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8003\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "065cd448c4253ecb3e5180b3b2b7b4fcedcf9a081d7bc4fb86075acf144f8070",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224973              224947              3                   17:10               ?                   00:00:27            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8004\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "cda18b3832d241ab4e9e6fde056b93fb6551a1f944ca9ed0bf5d96b184b8e2f4",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224634              224610              0                   17:10               ?                   00:00:05            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8005\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "ab3a894a74b1417baf19fb32964247ceada4d885355a078667bdfcdcf7876c61",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\n70                  224312              224287              0                   17:10               ?                   00:00:00            postgres\n70                  224423              224312              0                   17:10               ?                   00:00:00            postgres: checkpointer\n70                  224424              224312              0                   17:10               ?                   00:00:00            postgres: background writer\n70                  224426              224312              0                   17:10               ?                   00:00:00            postgres: walwriter\n70                  224427              224312              0                   17:10               ?                   00:00:00            postgres: autovacuum launcher\n70                  224428              224312              0                   17:10               ?                   00:00:00            postgres: logical replication launcher\n70                  235626              224312              0                   17:17               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(35240) idle\n70                  235627              224312              0                   17:17               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(35242) idle\n70                  236100              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45156) idle\n70                  236101              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45162) idle\n70                  236102              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45170) idle\n70                  236103              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45186) idle\n70                  240587              224312              0                   17:22               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(57506) idle\n",
+          "stderr": ""
+        }
+      ],
+      "host_iostat": {
+        "available": false,
+        "reason": "iostat executable not found on host"
+      }
+    },
+    "fault_injected_at": "2026-11-30T20:24:05.768587+00:00",
+    "warmup_discarded_sec": 5.0,
+    "detected_at": "2026-11-30T20:24:23.932199+00:00",
+    "recovered_at": "2026-11-30T20:25:00.029025+00:00",
+    "resource_capture_after_recovery": {
+      "timestamp": "2026-11-30T20:25:00.029040+00:00",
+      "docker_stats": [
+        {
+          "timestamp": "2026-11-30T20:25:01.856062+00:00",
+          "name": "dcomp-node-3",
+          "cpu_perc": "0.13%",
+          "mem_usage": "58.27MiB / 14.97GiB",
+          "mem_perc": "0.38%",
+          "net_io": "294MB / 1.24GB",
+          "block_io": "55.3MB / 649MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:25:01.856093+00:00",
+          "name": "dcomp-node-5",
+          "cpu_perc": "0.12%",
+          "mem_usage": "54.89MiB / 14.97GiB",
+          "mem_perc": "0.36%",
+          "net_io": "228MB / 8.75MB",
+          "block_io": "50.1MB / 495MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:25:01.856100+00:00",
+          "name": "dcomp-node-2",
+          "cpu_perc": "74.44%",
+          "mem_usage": "66.18MiB / 14.97GiB",
+          "mem_perc": "0.43%",
+          "net_io": "461MB / 24.6GB",
+          "block_io": "46MB / 954MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:25:01.856107+00:00",
+          "name": "dcomp-node-4",
+          "cpu_perc": "0.14%",
+          "mem_usage": "62.58MiB / 14.97GiB",
+          "mem_perc": "0.41%",
+          "net_io": "418MB / 7.47GB",
+          "block_io": "42.4MB / 891MB"
+        },
+        {
+          "timestamp": "2026-11-30T20:25:01.856113+00:00",
+          "name": "dcomp-controller",
+          "cpu_perc": "12.03%",
+          "mem_usage": "86.14MiB / 14.97GiB",
+          "mem_perc": "0.56%",
+          "net_io": "24.2MB / 23.5MB",
+          "block_io": "156kB / 0B"
+        },
+        {
+          "timestamp": "2026-11-30T20:25:01.856121+00:00",
+          "name": "dcomp-postgres",
+          "cpu_perc": "4.90%",
+          "mem_usage": "61.83MiB / 14.97GiB",
+          "mem_perc": "0.40%",
+          "net_io": "14.3MB / 29.2MB",
+          "block_io": "58.9MB / 216MB"
+        }
+      ],
+      "docker_top": [
+        {
+          "container_id": "0de12422886c6eb27447a3c4dc482bf203066114bc6a333dddb67d3b1983174d",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                235499              235475              12                  17:17               ?                   00:00:54            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.controller.main:app --host 0.0.0.0 --port 8000\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "6bdd5e163296c6e3e19b31d3f8efa554c51441ca7c51185ee97a9301985b9974",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229875              229851              16                  17:14               ?                   00:01:46            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8002\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "088ff8b1d7ee3df68e450bc2cd049c9bcc4370f9acfc0ed10eed893b3808b04e",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                229082              229058              1                   17:13               ?                   00:00:12            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8003\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "065cd448c4253ecb3e5180b3b2b7b4fcedcf9a081d7bc4fb86075acf144f8070",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224973              224947              4                   17:10               ?                   00:00:38            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8004\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "cda18b3832d241ab4e9e6fde056b93fb6551a1f944ca9ed0bf5d96b184b8e2f4",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                224634              224610              0                   17:10               ?                   00:00:06            /usr/local/bin/python3.11 /usr/local/bin/uvicorn src.storage_node.main:app --host 0.0.0.0 --port 8005\n",
+          "stderr": ""
+        },
+        {
+          "container_id": "ab3a894a74b1417baf19fb32964247ceada4d885355a078667bdfcdcf7876c61",
+          "returncode": "0",
+          "stdout": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\n70                  224312              224287              0                   17:10               ?                   00:00:00            postgres\n70                  224423              224312              0                   17:10               ?                   00:00:00            postgres: checkpointer\n70                  224424              224312              0                   17:10               ?                   00:00:00            postgres: background writer\n70                  224426              224312              0                   17:10               ?                   00:00:00            postgres: walwriter\n70                  224427              224312              0                   17:10               ?                   00:00:00            postgres: autovacuum launcher\n70                  224428              224312              0                   17:10               ?                   00:00:00            postgres: logical replication launcher\n70                  235626              224312              0                   17:17               ?                   00:00:01            postgres: dcomp dcomp_drive 172.19.0.3(35240) idle\n70                  235627              224312              0                   17:17               ?                   00:00:01            postgres: dcomp dcomp_drive 172.19.0.3(35242) idle\n70                  236100              224312              0                   17:18               ?                   00:00:01            postgres: dcomp dcomp_drive 172.19.0.3(45156) idle\n70                  236101              224312              0                   17:18               ?                   00:00:01            postgres: dcomp dcomp_drive 172.19.0.3(45162) idle\n70                  236102              224312              0                   17:18               ?                   00:00:01            postgres: dcomp dcomp_drive 172.19.0.3(45170) idle\n70                  236103              224312              0                   17:18               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(45186) idle\n70                  240587              224312              0                   17:22               ?                   00:00:00            postgres: dcomp dcomp_drive 172.19.0.3(57506) idle\n",
+          "stderr": ""
+        }
+      ],
+      "host_iostat": {
+        "available": false,
+        "reason": "iostat executable not found on host"
+      }
+    },
+    "detection_time_sec": 18.164,
+    "rereplication_time_sec": 36.097,
+    "recovery_time_sec": 54.26,
+    "recovery_throughput_mb_per_sec": 3.546,
+    "fault_t": 20.001,
+    "detect_t": 38.164,
+    "recovered_t": 74.261,
+    "duration_sec": 91.48,
+    "phases": {
+      "normal": {
+        "duration_sec": 20.001,
+        "ops": 212,
+        "ok_ops": 212,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 10.6,
+        "avg_latency_ms": 136.68,
+        "p95_latency_ms": 188.13
+      },
+      "failure": {
+        "duration_sec": 18.164,
+        "ops": 177,
+        "ok_ops": 177,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 9.745,
+        "avg_latency_ms": 154.61,
+        "p95_latency_ms": 206.3
+      },
+      "re_replication": {
+        "duration_sec": 36.097,
+        "ops": 373,
+        "ok_ops": 373,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 10.333,
+        "avg_latency_ms": 142.96,
+        "p95_latency_ms": 197.92
+      },
+      "recovered": {
+        "duration_sec": 17.219,
+        "ops": 193,
+        "ok_ops": 193,
+        "fail_ops": 0,
+        "availability_pct": 100.0,
+        "throughput_ops_per_sec": 11.209,
+        "avg_latency_ms": 126.2,
+        "p95_latency_ms": 151.04
+      }
+    },
+    "load_observed_all_failure_phases": true,
+    "availability_during_failure_pct": 100.0,
+    "throughput_normal_ops_s": 10.6,
+    "p95_normal_ms": 188.13,
+    "p95_rereplication_ms": 197.92,
+    "throughput_rereplication_ops_s": 10.333,
+    "files_verified": 8,
+    "files_corrupted": 0,
+    "integrity_ok": true
+  }
+]

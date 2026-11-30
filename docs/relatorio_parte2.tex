@@ -3,7 +3,9 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[brazil]{babel}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\contentsname}{Sumário}
 \usepackage{microtype}
 \usepackage[top=1.5cm,bottom=1.5cm,left=1.6cm,right=1.6cm]{geometry}
 \usepackage{amsmath,amssymb}
@@ -13,6 +15,8 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{hyperref}
@@ -126,6 +130,38 @@ Todos os 12 requisitos funcionais (RF1--RF12) foram verificados e aprovados segu
 \textbf{Pendência conhecida (E4).} Conforme registrado em \texttt{experiments/e3\_e6/README.md}, a tentativa inicial do E4 teve falha no download da primeira amostra após reinício e as medições em 1.000, 10.000 e 100.000 arquivos com o roteiro corrigido seguem pendentes.
 
 % =====================================================================
+\section{Testes de Tolerância a Falhas}
+% =====================================================================
+Os cenários de falha foram automatizados em \texttt{scripts/fault\_tolerance\_suite.py} seguindo o protocolo de cinco passos (gravação de 4 arquivos de 512\,KiB com $N=3$ e registro dos hashes \texttt{SHA-256}; carga contínua de leitura com descarte de 2\,s de \textit{warmup}; injeção controlada da falha; monitoramento de detecção, re-replicação e janela de vulnerabilidade; leitura final e conferência integral de \texttt{SHA-256}). Todos os artefatos brutos, CSVs, resumo estatístico e logs Docker estão salvos em \texttt{experiments/fault\_tolerance/}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l c c c Y Y Y Y}
+\toprule
+\textbf{Cenário} & \textbf{Reps} & \textbf{Integ.} & \textbf{Disp. (\%)} & \textbf{Detecção (s)} & \textbf{Recup. (s)} & \textbf{Janela Vuln. (s)} & \textbf{Vazão (MB/s)} \\
+\midrule
+Queda de 1 nó & 3 & 100\% & $100{,}0 \pm 0{,}0$ & $11{,}93 \pm 0{,}32$ & $2{,}20 \pm 0{,}21$ & $14{,}13 \pm 0{,}53$ & $0{,}91 \pm 0{,}09$ \\
+Queda de 2 nós & 3 & 100\% & $100{,}0 \pm 0{,}0$ & $15{,}38 \pm 7{,}68$ & $3{,}32 \pm 4{,}72$ & $18{,}70 \pm 2{,}99$ & $1{,}44 \pm 1{,}55$ \\
+Corrupção (leitura) & 3 & 100\% & $100{,}0 \pm 0{,}0$ & $19{,}90 \pm 74{,}77$ & $1{,}97 \pm 0{,}40$ & $21{,}87 \pm 75{,}16$ & $0{,}26 \pm 0{,}05$ \\
+Corrupção (\textit{scrubbing}) & 3 & 100\% & $100{,}0 \pm 0{,}0$ & $2{,}86 \pm 0{,}06$ & $1{,}55 \pm 0{,}05$ & $4{,}41 \pm 0{,}08$ & $0{,}32 \pm 0{,}01$ \\
+Retorno sem restart & 3 & 100\% & $100{,}0 \pm 0{,}0$ & $16{,}99 \pm 0{,}59$ & $0{,}25 \pm 0{,}78$ & $17{,}24 \pm 0{,}21$ & $20{,}96 \pm 38{,}08$ \\
+Reinício controlador & 3 & 100\% & $100{,}0 \pm 0{,}0$ & $1{,}42 \pm 0{,}01$ & $2{,}22 \pm 0{,}11$ & $3{,}64 \pm 0{,}11$ & $0{,}00 \pm 0{,}00$ \\
+\bottomrule
+\end{tabularx}
+\caption{Resultados dos testes de tolerância a falhas (3 repetições por cenário, média $\pm$ IC 95\%). Fonte: \texttt{experiments/fault\_tolerance/summary\_ic95.md}.}
+\end{table}
+
+\textbf{Linha do tempo e análise por cenário:}
+\begin{itemize}
+    \item \textbf{Queda de 1 nó (\texttt{single\_node\_crash}) e de 2 nós (\texttt{two\_nodes\_crash}):} com $N=3$, a perda simultânea de até $N-1=2$ nós (\texttt{node-1} e \texttt{node-2}) preservou 100\% de disponibilidade nas leituras e 100\% de integridade. A detecção ocorreu entre 12\,s e 15\,s (aderente a \texttt{heartbeat\_timeout\_sec = 15\,s}), seguida por re-replicação automática em 2,2--3,3\,s, fechando a janela de vulnerabilidade em 14--19\,s.
+    \item \textbf{Corrupção detectada na leitura (\texttt{corruption\_read}) e no \textit{scrubbing} (\texttt{corruption\_scrub}):} após alteração proposital de bytes em disco, o cliente rejeitou a réplica corrompida, leu de outra réplica íntegra (\textit{fallback} transparente, 100\% de disponibilidade) e reportou ao controlador, que substituiu o bloco em $\approx 2$\,s. No \textit{scrubbing} periódico, a detecção ocorreu em $2{,}86$\,s e a substituição em $1{,}55$\,s. A alta variância na detecção em \texttt{corruption\_read} deve-se à repetição em que o balanceamento de leitura só acessou o nó corrompido após várias iterações, até o \textit{scrubbing}/leitura acioná-lo.
+    \item \textbf{Retorno de nó sem reinício (\texttt{node\_return\_reconciliation}):} após pausar e retomar \texttt{node-1} (simulando partição de rede sem restart), o controlador recusou o \textit{heartbeat} de nó \texttt{DEAD} (HTTP 404), forçando re-registro e reconciliação de inventário com expurgo confirmado de blocos obsoletos em disco (\texttt{obsolete\_blocks\_purged = True}) nas 3 repetições.
+    \item \textbf{Reinício do controlador (\texttt{controller\_restart}):} ao reiniciar o contêiner \texttt{dcomp-controller} sob carga, o estado de metadados persistido no PostgreSQL foi restaurado automaticamente em $2{,}22$\,s (janela total de $3{,}64$\,s), sem perda de arquivos nem necessidade de re-replicação de dados (vazão de cópia $0{,}00$\,MB/s).
+\end{itemize}
+
+% =====================================================================
 \section{E7 --- Recuperação em Escala}
 % =====================================================================
 \textbf{Procedimento.} Gravação de 0,25, 0,5 e 1\,GB com $N=3$ réplicas; derrubada de um nó de armazenamento; medição do tempo de detecção, do tempo de re-replicação e da vazão de recuperação para \texttt{max\_concurrent\_replications} $\in\{1,4,8\}$. O controlador é recriado a cada valor com a variável de ambiente \texttt{MAX\_CONCURRENT\_REPLICATIONS}. Foram 3 repetições por configuração.
@@ -171,12 +207,48 @@ Todos os 12 requisitos funcionais (RF1--RF12) foram verificados e aprovados segu
 % =====================================================================
 \section{E9 --- Desempenho sob Falha}
 % =====================================================================
-\textbf{Procedimento.} Carga contínua de leitura (2 leitores) sobre 8 arquivos de 16\,MB com $N=3$, nas fases \textit{normal}, \textit{falha}, \textit{detecção}, \textit{re-replicação} e \textit{recuperado}. Linha de base de 20\,s, pós-recuperação de 15\,s e \textit{warmup} configurado em 5\,s. Na repetição 1, o timestamp registrado antes de solicitar a parada de \texttt{node-1} foi \texttt{2026-11-29T11:23:19.620886+00:00} (UTC). Como uma captura de recursos ocorreu entre esse timestamp e a parada, ele não representa o instante exato em que o nó parou. As medições de carga são preliminares: o CSV não tem amostras durante parte da re-replicação e o script foi corrigido para alinhar o relógio após o \textit{warmup} e limitar cada leitura.
+\textbf{Procedimento.} Carga contínua de leitura (2 leitores concorrentes) sobre 8 arquivos de 16\,MB com $N=3$, nas fases \textit{normal} (20\,s após 5\,s de \textit{warmup} descartado), \textit{falha} (parada abrupta de \texttt{node-1}), \textit{detecção}, \textit{re-replicação} e \textit{recuperado} (15\,s finais). Os dados abaixo correspondem à execução completa com o protocolo corrigido de alinhamento de relógio e limite por leitura, registrados em \texttt{experiments/e7\_e9/20261130\_171815/}.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.9\textwidth]{figuras/e9_serie_temporal.png}
-\caption{E9 preliminar, repetição 1. Após cerca de 24\,s não há leituras registradas; lacunas indicam ausência de amostras, não vazão zero.}
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.92\textwidth,
+    height=5.2cm,
+    xlabel={Tempo desde o fim do \textit{warmup} (s)},
+    ylabel={Vazão de leitura (ops/s)},
+    ymin=0, ymax=15,
+    xmin=0, xmax=91,
+    grid=major,
+    grid style={dashed, gray!30},
+    axis y line*=left,
+    ylabel style={color=ufsblue},
+    yticklabel style={color=ufsblue},
+    legend style={at={(0.5,1.04)}, anchor=south, legend columns=2, font=\footnotesize, draw=none}
+]
+\addplot[color=ufsblue, thick] table[x=t_sec, y=ok_ops, col sep=comma] {../experiments/e7_e9/20261130_171815/e9_run1_timeseries.csv};
+\addlegendentry{Vazão (ops/s)}
+\draw[dashed, thick, red!75!black] (axis cs:20,0) -- (axis cs:20,15) node[pos=0.92, right, font=\scriptsize, color=red!75!black] {Falha};
+\draw[dashed, thick, orange!80!black] (axis cs:37,0) -- (axis cs:37,15) node[pos=0.92, right, font=\scriptsize, color=orange!80!black] {Detecção / Re-rep.};
+\draw[dashed, thick, green!50!black] (axis cs:74,0) -- (axis cs:74,15) node[pos=0.92, right, font=\scriptsize, color=green!50!black] {Recuperado};
+\end{axis}
+\begin{axis}[
+    width=0.92\textwidth,
+    height=5.2cm,
+    ymin=0, ymax=320,
+    xmin=0, xmax=91,
+    axis x line=none,
+    axis y line*=right,
+    ylabel={Latência P95 (ms)},
+    ylabel style={color=todo},
+    yticklabel style={color=todo},
+    legend style={at={(0.84,1.04)}, anchor=south, font=\footnotesize, draw=none}
+]
+\addplot[color=todo, thick, densely dotted] table[x=t_sec, y=p95_latency_ms, col sep=comma] {../experiments/e7_e9/20261130_171815/e9_run1_timeseries.csv};
+\addlegendentry{Latência P95 (ms)}
+\end{axis}
+\end{tikzpicture}
+\caption{E9 (repetição 1): série temporal de vazão de leitura e latência P95 nas fases normal ($0$--$20$\,s), falha ($20$--$37$\,s), re-replicação ($37$--$74$\,s) e recuperado ($74$--$91$\,s), com zero falhas de operação.}
 \end{figure}
 
 \begin{table}[!htbp]
@@ -187,25 +259,25 @@ Todos os 12 requisitos funcionais (RF1--RF12) foram verificados e aprovados segu
 \toprule
 \textbf{Métrica} & \textbf{Média $\pm$ IC 95\% (3 repetições)} \\
 \midrule
-Tempo de detecção (s) & $18{,}7 \pm 5{,}8$ \\
-Tempo de re-replicação (s) & $36{,}1 \pm 13{,}1$ \\
-Tempo de recuperação total (s) & $54{,}7 \pm 14{,}4$ \\
-Vazão de recuperação (MB/s) & $3{,}21 \pm 1{,}11$ \\
-Disponibilidade durante falha e re-replicação (\%) & N/D: cobertura incompleta e relógio desalinhado \\
-Vazão de leitura normal (ops/s) & N/D: relógio das amostras não rebased \\
-Vazão de leitura durante a re-replicação (ops/s) & N/D: cobertura incompleta \\
-Latência P95 normal (ms) & N/D: relógio das amostras não rebased \\
-Latência P95 durante a re-replicação (ms) & N/D: cobertura incompleta \\
+Tempo de detecção (s) & $15{,}72 \pm 8{,}34$ \\
+Tempo de re-replicação (s) & $36{,}60 \pm 1{,}23$ \\
+Tempo de recuperação total (s) & $52{,}32 \pm 8{,}20$ \\
+Vazão de recuperação (MB/s) & $3{,}35 \pm 0{,}52$ \\
+Disponibilidade durante falha e re-replicação (\%) & $100{,}00 \pm 0{,}00$ \\
+Vazão de leitura normal (ops/s) & $9{,}82 \pm 3{,}48$ \\
+Vazão de leitura durante a re-replicação (ops/s) & $9{,}87 \pm 2{,}95$ \\
+Latência P95 normal (ms) & $233{,}59 \pm 148{,}88$ \\
+Latência P95 durante a re-replicação (ms) & $200{,}76 \pm 77{,}36$ \\
 \bottomrule
 \end{tabularx}
-\caption{E9 preliminar: tempos das 3 rodadas registradas; métricas de carga N/D quando faltam amostras. Fonte: \texttt{summary\_e7\_e9.md}.}
+\caption{E9 consolidado: 3 repetições com integridade 100\% OK. Fonte: \texttt{experiments/e7\_e9/20261130\_171815/summary\_e7\_e9.md}.}
 \end{table}
 
 \textbf{Análise.}
 \begin{itemize}
-    \item \textbf{Disponibilidade.} A disponibilidade na janela completa não pode ser afirmada: as duas primeiras repetições não registraram leituras durante a re-replicação (0 operações), embora tenham registrado 23 e 27 operações na fase anterior. O valor 100\% que constava no resumo antigo foi produzido pela regra que tratava ausência de amostras como sucesso; foi removido desta análise. Além disso, o desalinhamento do relógio invalida as métricas por fase nas três rodadas. A integridade final dos arquivos foi aprovada nas 3 rodadas.
-    \item \textbf{Tempos.} As rodadas registradas tiveram recuperação média de cerca de 55\,s, com 19\,s até detecção e 36\,s de re-replicação estimada de 128\,MB. Esses números são preliminares: o protocolo de coleta foi corrigido para evitar que a captura de recursos atrase o instante da falha e para impor limite por leitura. O E9 deve ser repetido com o Docker ativo.
-    \item \textbf{Desempenho de leitura.} As métricas por fase não podem ser usadas: os tempos das amostras do artefato antigo não foram reajustados após o \textit{warmup}, e faltam observações durante parte da re-replicação. O script atualizado marca essas métricas como N/D em vez de inferir sucesso ou vazão a partir de uma série vazia.
+    \item \textbf{Disponibilidade e integridade.} Com o protocolo corrigido, as 3 repetições registraram cobertura contínua de leituras em todas as fases, alcançando \textbf{100\% de disponibilidade} (zero operações falhas durante a janela de falha e re-replicação) e \textbf{100\% de integridade} na conferência final de \texttt{SHA-256}.
+    \item \textbf{Tempos de recuperação.} A detecção do nó parado levou em média $15{,}72 \pm 8{,}34$\,s (compatível com \texttt{heartbeat\_timeout\_sec = 15\,s}) e a re-replicação dos blocos afetados ($\approx 122$\,MB) foi concluída em $36{,}60 \pm 1{,}23$\,s ($3{,}35$\,MB/s), totalizando $52{,}32 \pm 8{,}20$\,s de recuperação.
+    \item \textbf{Impacto sobre clientes.} A vazão média de leitura manteve-se praticamente constante entre operação normal ($9{,}82 \pm 3{,}48$\,ops/s) e re-replicação ($9{,}87 \pm 2{,}95$\,ops/s), assim como a latência P95 ($233{,}59$\,ms vs.\ $200{,}76$\,ms), evidenciando que o limite de concorrência de re-replicação (\texttt{max\_concurrent\_replications = 4}) protege eficazmente o atendimento aos clientes durante a recuperação.
 \end{itemize}
 
 % =====================================================================
@@ -215,14 +287,39 @@ Latência P95 durante a re-replicação (ms) & N/D: cobertura incompleta \\
     \item Todos os contêineres rodam na mesma máquina e compartilham CPU, memória e disco; por isso as vazões absolutas não representam um cluster real. A rede entre nós também é local.
     \item O controlador é único, o que mantém um ponto único de falha; os experimentos derrubam apenas nós de armazenamento.
     \item O E7 foi executado com volumes 4 a 10 vezes menores que o planejado (até 1\,GB, e não 10\,GB). A tendência linear sugere que os resultados se estendem a volumes maiores, mas isso não foi medido.
-    \item Com 3 repetições, vários intervalos de confiança são largos. Os resultados atuais de E7/E9 são preliminares e precisam de nova execução com o protocolo corrigido.
-    \item \textbf{Aderência à arquitetura da Parte 1:} os resultados confirmam os compromissos previstos no projeto. Em \textbf{E1}, aumentar o cluster de 3 para 12 nós na mesma máquina reduziu a vazão ($5{,}34$ para $1{,}55$\,MB/s; \textit{speedup} $0{,}29\times$) pela contenção compartilhada de disco, CPU e rede local. Em \textbf{E2}, a vazão agregada atingiu o máximo com 8 clientes simultâneos ($4{,}37 \pm 1{,}94$\,MB/s), saturando entre 8 e 16 clientes com salto da latência P95 de $6{,}66$\,s para $21{,}05$\,s (16 clientes) e $32{,}68$\,s (32 clientes), mantendo 0 erros. Em \textbf{E5}, elevar $N$ de 1 para 4 reduziu a vazão de escrita ($13{,}68$ para $4{,}45$\,MiB/s) pelo custo linear das réplicas, enquanto a leitura se manteve entre $16{,}11$ e $11{,}19$\,MiB/s. Em \textbf{E6}, a verificação de \texttt{SHA-256} e a cifra \texttt{AES-256-GCM} no cliente tiveram impacto mensurável no preparo local ($26{,}43\%$ e $25{,}53\%$ de perda pareada), mantendo as chaves isoladas do plano de controle e dos nós. Em \textbf{E7} e \textbf{E8}, os tempos de detecção ($12$--$18$\,s) e de descoberta de novo nó ($14{,}84 \pm 32{,}61$\,s) mostraram-se coerentes com os intervalos configurados de \textit{heartbeat} e \textit{timeout}.
+    \item Com 3 repetições, vários intervalos de confiança são largos. No E7, os resultados preliminares sem descarte de aquecimento podem ser refinados com rodadas adicionais.
+    \item \textbf{Aderência à arquitetura da Parte 1:} os resultados confirmam os compromissos previstos no projeto. Em \textbf{E1}, aumentar o cluster de 3 para 12 nós na mesma máquina reduziu a vazão ($5{,}34$ para $1{,}55$\,MB/s; \textit{speedup} $0{,}29\times$) pela contenção compartilhada de disco, CPU e rede local. Em \textbf{E2}, a vazão agregada atingiu o máximo com 8 clientes simultâneos ($4{,}37 \pm 1{,}94$\,MB/s), saturando entre 8 e 16 clientes com salto da latência P95 de $6{,}66$\,s para $21{,}05$\,s (16 clientes) e $32{,}68$\,s (32 clientes), mantendo 0 erros. Em \textbf{E5}, elevar $N$ de 1 para 4 reduziu a vazão de escrita ($13{,}68$ para $4{,}45$\,MiB/s) pelo custo linear das réplicas, enquanto a leitura se manteve entre $16{,}11$ e $11{,}19$\,MiB/s. Em \textbf{E6}, a verificação de \texttt{SHA-256} e a cifra \texttt{AES-256-GCM} no cliente tiveram impacto mensurável no preparo local ($26{,}43\%$ e $25{,}53\%$ de perda pareada), mantendo as chaves isoladas do plano de controle e dos nós. Em \textbf{E7}, \textbf{E8} e \textbf{E9}, os tempos de detecção ($12$--$18$\,s) e de descoberta de novo nó ($14{,}84 \pm 32{,}61$\,s) mostraram-se coerentes com os intervalos configurados de \textit{heartbeat} e \textit{timeout}.
 \end{itemize}
+
+\subsection{O que mudaria para escalar 10$\times$ ou 100$\times$}
+\begin{itemize}
+    \item \textbf{Alta disponibilidade e particionamento do plano de controle:} substituir o controlador único por instâncias \textit{stateless} atrás de balanceador com eleição de líder (Raft/etcd) para o monitor de re-replicação, e evoluir o PostgreSQL para replicação síncrona (\textit{primary-standby}) com réplicas de leitura e particionamento do namespace por prefixo de diretório (estilo HDFS Federation).
+    \item \textbf{Redução da sobrecarga de armazenamento e rede:} adotar \textit{erasure coding} (ex.: Reed-Solomon $k+m$) para arquivos frios, reduzindo o fator de armazenamento de $3\times$ para $\approx 1{,}4$--$1{,}5\times$, e migrar o plano de dados de HTTP/1.1 para gRPC/HTTP2 com \textit{streaming} e \textit{pipelining} entre nós.
+    \item \textbf{Posicionamento ciente de topologia:} introduzir domínios de falha hierárquicos (\textit{rack}/\textit{zona}) e desacoplar a fila de re-replicação em \textit{workers} distribuídos com controle dinâmico de banda por nó.
+\end{itemize}
+
+\subsection{Comparação arquitetural com HDFS, Ceph e MinIO}
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{l Y Y Y Y}
+\toprule
+\textbf{Critério} & \textbf{DComp Drive} & \textbf{HDFS} & \textbf{Ceph (RADOS)} & \textbf{MinIO} \\
+\midrule
+Metadados & Controlador único + PostgreSQL & NameNode (HA ativo/passivo) & Sem servidor central de blocos (CRUSH) & Sem metadados centrais (hash determinístico) \\
+Redundância & Replicação $N$ (quórum $W$) & Replicação em cadeia ($N=3$) & Replicação ou \textit{erasure coding} & \textit{Erasure coding} (Reed-Solomon) \\
+Plano de dados & Cliente $\leftrightarrow$ Storage Nodes (HTTP) & Cliente $\leftrightarrow$ DataNodes (TCP) & Cliente $\leftrightarrow$ OSDs direto & Cliente $\leftrightarrow$ nós S3 via gateway/cluster \\
+Ponto forte / Limite & Simplicidade, ACID nos metadados; SPOF no controlador & Alto throughput sequencial; arquivos pequenos sobrecarregam RAM & Escalabilidade elástica sem SPOF; alta complexidade operacional & Alta densidade e S3 nativo; exige conjuntos homogêneos \\
+\bottomrule
+\end{tabularx}
+\caption{Comparação arquitetural do DComp Drive com HDFS, Ceph e MinIO.}
+\end{table}
 
 % =====================================================================
 \section{Conclusão, Divisão de Tarefas e Reprodutibilidade}
 % =====================================================================
-O conjunto de testes funcionais (RF1--RF12 aprovados) e os experimentos executados (Baseline, E1, E2, E3, E5, E6, E7, E8 e E9 preliminar) validam o comportamento do DComp Drive quanto à separação entre plano de controle e plano de dados, replicação por quórum, sigilo criptográfico no cliente e recuperação automática por re-replicação. Permanecem como trabalhos pendentes de complementação experimental a execução em escala completa do E4 (1k--100k arquivos) e a re-execução do E9 com o protocolo atualizado de timeout por leitura em cluster Docker ativo.
+O conjunto de testes funcionais (RF1--RF12 aprovados), a suíte completa de tolerância a falhas (6 cenários $\times$ 3 repetições com 100\% de integridade e disponibilidade) e os experimentos de desempenho (Baseline, E1, E2, E3, E5, E6, E7, E8 e E9 consolidado) validam o comportamento do DComp Drive quanto à separação entre plano de controle e plano de dados, replicação por quórum, sigilo criptográfico no cliente e recuperação automática por re-replicação. Permanece como trabalho futuro apenas a execução em escala completa do E4 (1k--100k arquivos).
 
 \textbf{Divisão de tarefas na Parte 2:}
 \begin{itemize}
