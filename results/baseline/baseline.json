@@ -1,0 +1,47 @@
+{
+  "ambiente": {
+    "coletado_em_utc": "2026-11-29T22:39:39.297909+00:00",
+    "sistema_operacional": "Windows-11-10.0.26300-SP0",
+    "arquitetura": "AMD64",
+    "processador": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpus_logicas": 12,
+    "ram_gb": 7.71,
+    "python": "3.13.3",
+    "docker": "Docker version 29.7.2, build a7dcaa6",
+    "docker_compose": "Docker Compose version v5.3.1"
+  },
+  "disco": {
+    "metodo": "python_fsync_fallback",
+    "tamanho_mb": 128,
+    "escrita_mb_s": [
+      870.02,
+      910.63,
+      1333.48
+    ],
+    "escrita_media_mb_s": 1038.04,
+    "leitura_mb_s": [
+      1389.13,
+      1122.78,
+      1228.23
+    ],
+    "leitura_media_mb_s": 1246.71,
+    "logs_brutos": [
+      "[python-fsync write run 1] 128 MB em 0.147s",
+      "[python-fsync write run 2] 128 MB em 0.141s",
+      "[python-fsync write run 3] 128 MB em 0.096s"
+    ]
+  },
+  "ping": {
+    "host": "127.0.0.1",
+    "count": 10,
+    "returncode": 0,
+    "media_ms": 1.0,
+    "saida_bruta": "Disparando 127.0.0.1 com 32 bytes de dados:\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\nResposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128\n\nEstat¡sticas do Ping para 127.0.0.1:\n    Pacotes: Enviados = 10, Recebidos = 10, Perdidos = 0 (0% de\n             perda),\nAproximar um n£mero redondo de vezes em milissegundos:\n    M¡nimo = 0ms, M ximo = 0ms, M‚dia = 0ms"
+  },
+  "iperf3": {
+    "metodo": "iperf3_ausente",
+    "returncode": 127,
+    "vazao_mbps": null,
+    "instrucao": "Instale iperf3 ou execute via Docker: docker run --rm networkstatic/iperf3 -s / -c <ip>"
+  }
+}

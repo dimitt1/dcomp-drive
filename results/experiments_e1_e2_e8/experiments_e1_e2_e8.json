@@ -1,0 +1,2216 @@
+{
+  "executado_em_utc": "2026-11-30T03:42:36.996921+00:00",
+  "E1": {
+    "experimento": "E1",
+    "file_mb": 4,
+    "files_per_run": 6,
+    "resultados": {
+      "3": {
+        "nos": 3,
+        "vazao_mb_s": {
+          "n": 3,
+          "media": 5.3416,
+          "desvio": 0.6385,
+          "ic95_meia_largura": 1.5862,
+          "ic95_inf": 3.7554,
+          "ic95_sup": 6.9278
+        },
+        "latencia_media_ms": {
+          "n": 3,
+          "media": 1575.9487,
+          "desvio": 174.8621,
+          "ic95_meia_largura": 434.4167,
+          "ic95_inf": 1141.5321,
+          "ic95_sup": 2010.3654
+        },
+        "latencia_p95_ms": {
+          "n": 3,
+          "media": 2698.1193,
+          "desvio": 617.0209,
+          "ic95_meia_largura": 1532.8887,
+          "ic95_inf": 1165.2306,
+          "ic95_sup": 4231.0079
+        },
+        "speedup_vs_3_nos": 1.0,
+        "eficiencia": 1.0,
+        "metrics_controller": {
+          "nodes_by_status": {
+            "ALIVE": 3,
+            "SUSPECT": 0,
+            "DEAD": 9,
+            "DRAINING": 0
+          },
+          "replicas_by_status": {
+            "PENDING": 0,
+            "VERIFIED": 477,
+            "COPYING": 0,
+            "CORRUPTED": 0
+          },
+          "files_by_status": {
+            "WRITING": 0,
+            "HEALTHY": 138,
+            "SUB_REPLICATED": 19,
+            "RECOVERING": 6,
+            "CORRUPTED": 0
+          },
+          "uptime_sec": 274.785,
+          "collected_at": "2026-11-30T03:43:10.212806+00:00",
+          "latency_ms": {
+            "overall": {
+              "count": 305,
+              "avg": 261.42,
+              "min": 5.164,
+              "max": 15461.059,
+              "p50": 33.899,
+              "p95": 320.952,
+              "p99": 8978.82,
+              "last": 30.313,
+              "error_count": 2
+            },
+            "file_write_e2e": {
+              "count": 19,
+              "avg": 962.944,
+              "min": 451.459,
+              "max": 1701.832,
+              "p50": 805.9,
+              "p95": 1696.646,
+              "p99": 1700.795,
+              "last": 804.254
+            },
+            "by_route": {
+              "GET /cluster/status": {
+                "count": 37,
+                "avg": 158.103,
+                "min": 16.5,
+                "max": 745.575,
+                "p50": 111.674,
+                "p95": 609.962,
+                "p99": 698.927,
+                "last": 70.127,
+                "error_count": 0
+              },
+              "POST /files/allocate": {
+                "count": 19,
+                "avg": 98.257,
+                "min": 42.959,
+                "max": 286.365,
+                "p50": 76.389,
+                "p95": 184.444,
+                "p99": 265.981,
+                "last": 171.864,
+                "error_count": 0
+              },
+              "POST /files/commit": {
+                "count": 19,
+                "avg": 79.683,
+                "min": 38.745,
+                "max": 164.601,
+                "p50": 72.422,
+                "p95": 150.093,
+                "p99": 161.7,
+                "last": 123.93,
+                "error_count": 0
+              },
+              "POST /nodes/heartbeat": {
+                "count": 223,
+                "avg": 56.677,
+                "min": 5.164,
+                "max": 1046.34,
+                "p50": 20.178,
+                "p95": 210.061,
+                "p99": 497.382,
+                "last": 30.313,
+                "error_count": 2
+              },
+              "POST /nodes/register": {
+                "count": 7,
+                "avg": 8266.217,
+                "min": 863.29,
+                "max": 15461.059,
+                "p50": 9067.274,
+                "p95": 15171.711,
+                "p99": 15403.189,
+                "last": 6855.916,
+                "error_count": 0
+              }
+            }
+          },
+          "throughput": {
+            "requests_total": 305,
+            "requests_per_sec": 1.11,
+            "recent_60s_requests_per_sec": 1.65,
+            "committed_files_total": 19,
+            "committed_blocks_total": 19,
+            "committed_bytes_total": 79691776,
+            "write_ops_per_sec": 0.069,
+            "write_mb_per_sec_avg": 4.154,
+            "recent_60s_write_mb_per_sec": 1.267,
+            "replicated_blocks_total": 36,
+            "replicated_bytes_total": 150994944,
+            "replication_mb_per_sec_avg": 2.904,
+            "recent_60s_replication_mb_per_sec": 1.067
+          },
+          "recovery": {
+            "node_failures_detected_total": 7,
+            "corruptions_reported_total": 0,
+            "dead_node_reregistrations_forced_total": 2,
+            "active_degraded_entries": 12,
+            "failed_replications_total": 0,
+            "last_failure_detected_at": "2026-11-30T03:42:49.575886+00:00",
+            "last_recovery_completed_at": "2026-11-30T03:43:07.830077+00:00",
+            "block_replication_sec": {
+              "count": 36,
+              "avg": 1.378,
+              "min": 0.287,
+              "max": 4.57,
+              "p50": 0.854,
+              "p95": 4.437,
+              "p99": 4.524,
+              "last": 0.403
+            },
+            "entry_recovery_sec": {
+              "count": 217,
+              "avg": 26.123,
+              "min": 0.57,
+              "max": 55.631,
+              "p50": 29.354,
+              "p95": 55.63,
+              "p99": 55.631,
+              "last": 18.275
+            },
+            "recovery_throughput_mb_per_sec": 2.904
+          }
+        },
+        "amostras": [
+          {
+            "run": 1,
+            "duracao_s": 5.09,
+            "vazao_mb_s": 4.715,
+            "latencia_media_ms": 1719.68,
+            "latencia_p95_ms": 3403.6052,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-2",
+                "cpu": "6.43%",
+                "mem": "139MiB / 3.679GiB",
+                "net": "46.3MB / 136kB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "6.57%",
+                "mem": "233.5MiB / 3.679GiB",
+                "net": "46.3MB / 135kB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "23.93%",
+                "mem": "198.9MiB / 3.679GiB",
+                "net": "29.7MB / 84.2MB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "20.94%",
+                "mem": "89.27MiB / 3.679GiB",
+                "net": "6.1MB / 2.68MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "5.99%",
+                "mem": "56.3MiB / 3.679GiB",
+                "net": "2.28MB / 5.79MB"
+              }
+            ]
+          },
+          {
+            "run": 2,
+            "duracao_s": 4.006,
+            "vazao_mb_s": 5.992,
+            "latencia_media_ms": 1381.27,
+            "latencia_p95_ms": 2431.5855,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-2",
+                "cpu": "6.04%",
+                "mem": "139.9MiB / 3.679GiB",
+                "net": "79.9MB / 203kB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "4.73%",
+                "mem": "234.3MiB / 3.679GiB",
+                "net": "79.9MB / 201kB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "21.44%",
+                "mem": "208.5MiB / 3.679GiB",
+                "net": "55MB / 101MB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "13.62%",
+                "mem": "89.72MiB / 3.679GiB",
+                "net": "6.21MB / 2.79MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "3.71%",
+                "mem": "56.82MiB / 3.679GiB",
+                "net": "2.35MB / 5.88MB"
+              }
+            ]
+          },
+          {
+            "run": 3,
+            "duracao_s": 4.513,
+            "vazao_mb_s": 5.318,
+            "latencia_media_ms": 1626.9,
+            "latencia_p95_ms": 2259.1671,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-2",
+                "cpu": "0.19%",
+                "mem": "140.7MiB / 3.679GiB",
+                "net": "114MB / 266kB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "0.15%",
+                "mem": "235.2MiB / 3.679GiB",
+                "net": "114MB / 268kB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "0.43%",
+                "mem": "213MiB / 3.679GiB",
+                "net": "80.3MB / 118MB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "0.91%",
+                "mem": "93.62MiB / 3.679GiB",
+                "net": "6.32MB / 2.9MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "0.44%",
+                "mem": "57.07MiB / 3.679GiB",
+                "net": "2.41MB / 5.97MB"
+              }
+            ]
+          }
+        ]
+      },
+      "5": {
+        "nos": 5,
+        "vazao_mb_s": {
+          "n": 3,
+          "media": 3.7286,
+          "desvio": 1.8764,
+          "ic95_meia_largura": 4.6615,
+          "ic95_inf": -0.933,
+          "ic95_sup": 8.3901
+        },
+        "latencia_media_ms": {
+          "n": 3,
+          "media": 2788.5814,
+          "desvio": 1292.0376,
+          "ic95_meia_largura": 3209.8584,
+          "ic95_inf": -421.277,
+          "ic95_sup": 5998.4399
+        },
+        "latencia_p95_ms": {
+          "n": 3,
+          "media": 4208.7333,
+          "desvio": 2259.7428,
+          "ic95_meia_largura": 5613.9654,
+          "ic95_inf": -1405.2321,
+          "ic95_sup": 9822.6986
+        },
+        "speedup_vs_3_nos": 0.698,
+        "eficiencia": 0.419,
+        "metrics_controller": {
+          "nodes_by_status": {
+            "ALIVE": 5,
+            "SUSPECT": 0,
+            "DEAD": 7,
+            "DRAINING": 0
+          },
+          "replicas_by_status": {
+            "PENDING": 0,
+            "VERIFIED": 542,
+            "COPYING": 0,
+            "CORRUPTED": 0
+          },
+          "files_by_status": {
+            "WRITING": 0,
+            "HEALTHY": 178,
+            "SUB_REPLICATED": 4,
+            "RECOVERING": 0,
+            "CORRUPTED": 0
+          },
+          "uptime_sec": 314.784,
+          "collected_at": "2026-11-30T03:43:50.197910+00:00",
+          "latency_ms": {
+            "overall": {
+              "count": 414,
+              "avg": 213.997,
+              "min": 5.164,
+              "max": 15461.059,
+              "p50": 38.824,
+              "p95": 266.551,
+              "p99": 6163.292,
+              "last": 56.492,
+              "error_count": 2
+            },
+            "file_write_e2e": {
+              "count": 38,
+              "avg": 1407.809,
+              "min": 451.459,
+              "max": 4196.038,
+              "p50": 1118.151,
+              "p95": 3045.062,
+              "p99": 3771.433,
+              "last": 735.486
+            },
+            "by_route": {
+              "GET /cluster/status": {
+                "count": 70,
+                "avg": 108.516,
+                "min": 10.01,
+                "max": 745.575,
+                "p50": 53.378,
+                "p95": 373.772,
+                "p99": 656.166,
+                "last": 56.492,
+                "error_count": 0
+              },
+              "GET /metrics": {
+                "count": 1,
+                "avg": 22.974,
+                "min": 22.974,
+                "max": 22.974,
+                "p50": 22.974,
+                "p95": 22.974,
+                "p99": 22.974,
+                "last": 22.974,
+                "error_count": 0
+              },
+              "POST /files/allocate": {
+                "count": 38,
+                "avg": 113.64,
+                "min": 42.959,
+                "max": 286.365,
+                "p50": 79.272,
+                "p95": 244.999,
+                "p99": 271.586,
+                "last": 100.924,
+                "error_count": 0
+              },
+              "POST /files/commit": {
+                "count": 38,
+                "avg": 84.832,
+                "min": 32.315,
+                "max": 261.575,
+                "p50": 66.304,
+                "p95": 165.508,
+                "p99": 227.931,
+                "last": 48.913,
+                "error_count": 0
+              },
+              "POST /nodes/heartbeat": {
+                "count": 258,
+                "avg": 57.403,
+                "min": 5.164,
+                "max": 1046.34,
+                "p50": 20.435,
+                "p95": 196.262,
+                "p99": 619.67,
+                "last": 16.364,
+                "error_count": 2
+              },
+              "POST /nodes/register": {
+                "count": 9,
+                "avg": 6513.761,
+                "min": 261.059,
+                "max": 15461.059,
+                "p50": 6855.916,
+                "p95": 15075.261,
+                "p99": 15383.899,
+                "last": 499.268,
+                "error_count": 0
+              }
+            }
+          },
+          "throughput": {
+            "requests_total": 414,
+            "requests_per_sec": 1.315,
+            "recent_60s_requests_per_sec": 2.85,
+            "committed_files_total": 38,
+            "committed_blocks_total": 38,
+            "committed_bytes_total": 159383552,
+            "write_ops_per_sec": 0.121,
+            "write_mb_per_sec_avg": 2.841,
+            "recent_60s_write_mb_per_sec": 2.533,
+            "replicated_blocks_total": 64,
+            "replicated_bytes_total": 268435456,
+            "replication_mb_per_sec_avg": 3.746,
+            "recent_60s_replication_mb_per_sec": 2.933
+          },
+          "recovery": {
+            "node_failures_detected_total": 7,
+            "corruptions_reported_total": 0,
+            "dead_node_reregistrations_forced_total": 2,
+            "active_degraded_entries": 0,
+            "failed_replications_total": 0,
+            "last_failure_detected_at": "2026-11-30T03:42:49.575886+00:00",
+            "last_recovery_completed_at": "2026-11-30T03:43:49.604357+00:00",
+            "block_replication_sec": {
+              "count": 64,
+              "avg": 1.068,
+              "min": 0.247,
+              "max": 4.57,
+              "p50": 0.632,
+              "p95": 4.08,
+              "p99": 4.487,
+              "last": 0.348
+            },
+            "entry_recovery_sec": {
+              "count": 229,
+              "avg": 26.095,
+              "min": 0.57,
+              "max": 55.631,
+              "p50": 25.622,
+              "p95": 55.629,
+              "p99": 55.631,
+              "last": 26.703
+            },
+            "recovery_throughput_mb_per_sec": 3.746
+          }
+        },
+        "amostras": [
+          {
+            "run": 1,
+            "duracao_s": 9.874,
+            "vazao_mb_s": 2.431,
+            "latencia_media_ms": 3803.2,
+            "latencia_p95_ms": 5624.0921,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-2",
+                "cpu": "92.26%",
+                "mem": "271.8MiB / 3.679GiB",
+                "net": "130MB / 17.1MB"
+              },
+              {
+                "container": "dcomp-node-4",
+                "cpu": "0.29%",
+                "mem": "57.93MiB / 3.679GiB",
+                "net": "29.4MB / 65.4kB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "96.10%",
+                "mem": "119.9MiB / 3.679GiB",
+                "net": "135MB / 33.9MB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "0.23%",
+                "mem": "255.7MiB / 3.679GiB",
+                "net": "118MB / 135MB"
+              },
+              {
+                "container": "dcomp-node-5",
+                "cpu": "44.94%",
+                "mem": "56.32MiB / 3.679GiB",
+                "net": "50.4MB / 84.8kB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "22.18%",
+                "mem": "100.5MiB / 3.679GiB",
+                "net": "6.87MB / 3.34MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "7.29%",
+                "mem": "57.22MiB / 3.679GiB",
+                "net": "2.65MB / 6.45MB"
+              }
+            ]
+          },
+          {
+            "run": 2,
+            "duracao_s": 8.347,
+            "vazao_mb_s": 2.875,
+            "latencia_media_ms": 3228.52,
+            "latencia_p95_ms": 5399.4761,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-2",
+                "cpu": "0.19%",
+                "mem": "204.8MiB / 3.679GiB",
+                "net": "160MB / 17.2MB"
+              },
+              {
+                "container": "dcomp-node-4",
+                "cpu": "0.28%",
+                "mem": "60.56MiB / 3.679GiB",
+                "net": "63.1MB / 4.34MB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "0.14%",
+                "mem": "237.6MiB / 3.679GiB",
+                "net": "147MB / 42.3MB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "0.21%",
+                "mem": "174.4MiB / 3.679GiB",
+                "net": "135MB / 139MB"
+              },
+              {
+                "container": "dcomp-node-5",
+                "cpu": "0.22%",
+                "mem": "54.54MiB / 3.679GiB",
+                "net": "50.4MB / 87.5kB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "0.30%",
+                "mem": "101.5MiB / 3.679GiB",
+                "net": "6.98MB / 3.46MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "0.01%",
+                "mem": "58.35MiB / 3.679GiB",
+                "net": "2.72MB / 6.54MB"
+              }
+            ]
+          },
+          {
+            "run": 3,
+            "duracao_s": 4.082,
+            "vazao_mb_s": 5.88,
+            "latencia_media_ms": 1334.03,
+            "latencia_p95_ms": 1602.6316,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-2",
+                "cpu": "18.30%",
+                "mem": "195.6MiB / 3.679GiB",
+                "net": "189MB / 25.6MB"
+              },
+              {
+                "container": "dcomp-node-4",
+                "cpu": "0.20%",
+                "mem": "60.25MiB / 3.679GiB",
+                "net": "63.1MB / 4.34MB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "16.69%",
+                "mem": "230.1MiB / 3.679GiB",
+                "net": "189MB / 50.8MB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "11.83%",
+                "mem": "176.6MiB / 3.679GiB",
+                "net": "164MB / 156MB"
+              },
+              {
+                "container": "dcomp-node-5",
+                "cpu": "0.18%",
+                "mem": "52.44MiB / 3.679GiB",
+                "net": "58.9MB / 107kB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "26.95%",
+                "mem": "102.8MiB / 3.679GiB",
+                "net": "7.14MB / 3.62MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "5.21%",
+                "mem": "58.6MiB / 3.679GiB",
+                "net": "2.79MB / 6.67MB"
+              }
+            ]
+          }
+        ]
+      },
+      "8": {
+        "nos": 8,
+        "vazao_mb_s": {
+          "n": 3,
+          "media": 3.8476,
+          "desvio": 0.6597,
+          "ic95_meia_largura": 1.639,
+          "ic95_inf": 2.2086,
+          "ic95_sup": 5.4867
+        },
+        "latencia_media_ms": {
+          "n": 3,
+          "media": 2411.3734,
+          "desvio": 578.0404,
+          "ic95_meia_largura": 1436.0479,
+          "ic95_inf": 975.3255,
+          "ic95_sup": 3847.4212
+        },
+        "latencia_p95_ms": {
+          "n": 3,
+          "media": 3626.2679,
+          "desvio": 815.313,
+          "ic95_meia_largura": 2025.5133,
+          "ic95_inf": 1600.7546,
+          "ic95_sup": 5651.7812
+        },
+        "speedup_vs_3_nos": 0.72,
+        "eficiencia": 0.27,
+        "metrics_controller": {
+          "nodes_by_status": {
+            "ALIVE": 8,
+            "SUSPECT": 0,
+            "DEAD": 4,
+            "DRAINING": 0
+          },
+          "replicas_by_status": {
+            "PENDING": 0,
+            "VERIFIED": 603,
+            "COPYING": 0,
+            "CORRUPTED": 0
+          },
+          "files_by_status": {
+            "WRITING": 0,
+            "HEALTHY": 201,
+            "SUB_REPLICATED": 0,
+            "RECOVERING": 0,
+            "CORRUPTED": 0
+          },
+          "uptime_sec": 348.802,
+          "collected_at": "2026-11-30T03:44:24.206199+00:00",
+          "latency_ms": {
+            "overall": {
+              "count": 527,
+              "avg": 190.472,
+              "min": 5.164,
+              "max": 15461.059,
+              "p50": 41.475,
+              "p95": 261.42,
+              "p99": 1422.46,
+              "last": 31.045,
+              "error_count": 2
+            },
+            "file_write_e2e": {
+              "count": 57,
+              "avg": 1364.806,
+              "min": 257.582,
+              "max": 4196.038,
+              "p50": 1107.391,
+              "p95": 3019.044,
+              "p99": 3553.393,
+              "last": 801.202
+            },
+            "by_route": {
+              "GET /cluster/status": {
+                "count": 91,
+                "avg": 95.055,
+                "min": 8.039,
+                "max": 745.575,
+                "p50": 42.887,
+                "p95": 249.12,
+                "p99": 628.955,
+                "last": 31.045,
+                "error_count": 0
+              },
+              "GET /metrics": {
+                "count": 2,
+                "avg": 17.141,
+                "min": 11.308,
+                "max": 22.974,
+                "p50": 17.141,
+                "p95": 22.39,
+                "p99": 22.857,
+                "last": 11.308,
+                "error_count": 0
+              },
+              "POST /files/allocate": {
+                "count": 57,
+                "avg": 115.917,
+                "min": 42.461,
+                "max": 373.578,
+                "p50": 85.928,
+                "p95": 245.082,
+                "p99": 324.739,
+                "last": 77.924,
+                "error_count": 0
+              },
+              "POST /files/commit": {
+                "count": 57,
+                "avg": 144.341,
+                "min": 30.615,
+                "max": 1121.964,
+                "p50": 73.599,
+                "p95": 415.177,
+                "p99": 1091.062,
+                "last": 208.092,
+                "error_count": 0
+              },
+              "POST /nodes/heartbeat": {
+                "count": 308,
+                "avg": 57.111,
+                "min": 5.164,
+                "max": 1046.34,
+                "p50": 21.23,
+                "p95": 191.513,
+                "p99": 522.699,
+                "last": 13.668,
+                "error_count": 2
+              },
+              "POST /nodes/register": {
+                "count": 12,
+                "avg": 4939.131,
+                "min": 156.543,
+                "max": 15461.059,
+                "p50": 1195.664,
+                "p95": 14930.587,
+                "p99": 15354.964,
+                "last": 290.886,
+                "error_count": 0
+              }
+            }
+          },
+          "throughput": {
+            "requests_total": 527,
+            "requests_per_sec": 1.511,
+            "recent_60s_requests_per_sec": 3.183,
+            "committed_files_total": 57,
+            "committed_blocks_total": 57,
+            "committed_bytes_total": 239075328,
+            "write_ops_per_sec": 0.163,
+            "write_mb_per_sec_avg": 2.931,
+            "recent_60s_write_mb_per_sec": 2.467,
+            "replicated_blocks_total": 82,
+            "replicated_bytes_total": 343932928,
+            "replication_mb_per_sec_avg": 4.405,
+            "recent_60s_replication_mb_per_sec": 2.533
+          },
+          "recovery": {
+            "node_failures_detected_total": 7,
+            "corruptions_reported_total": 0,
+            "dead_node_reregistrations_forced_total": 2,
+            "active_degraded_entries": 0,
+            "failed_replications_total": 0,
+            "last_failure_detected_at": "2026-11-30T03:42:49.575886+00:00",
+            "last_recovery_completed_at": "2026-11-30T03:44:23.165448+00:00",
+            "block_replication_sec": {
+              "count": 82,
+              "avg": 0.908,
+              "min": 0.17,
+              "max": 4.57,
+              "p50": 0.459,
+              "p95": 2.618,
+              "p99": 4.463,
+              "last": 0.193
+            },
+            "entry_recovery_sec": {
+              "count": 229,
+              "avg": 26.095,
+              "min": 0.57,
+              "max": 55.631,
+              "p50": 25.622,
+              "p95": 55.629,
+              "p99": 55.631,
+              "last": 26.703
+            },
+            "recovery_throughput_mb_per_sec": 4.405
+          }
+        },
+        "amostras": [
+          {
+            "run": 1,
+            "duracao_s": 7.765,
+            "vazao_mb_s": 3.091,
+            "latencia_media_ms": 3076.79,
+            "latencia_p95_ms": 4552.1944,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-8",
+                "cpu": "0.16%",
+                "mem": "54.32MiB / 3.679GiB",
+                "net": "3.58kB / 3.46kB"
+              },
+              {
+                "container": "dcomp-node-7",
+                "cpu": "0.17%",
+                "mem": "54.07MiB / 3.679GiB",
+                "net": "12.6MB / 30.3kB"
+              },
+              {
+                "container": "dcomp-node-6",
+                "cpu": "0.19%",
+                "mem": "53.29MiB / 3.679GiB",
+                "net": "12.6MB / 32.1kB"
+              },
+              {
+                "container": "dcomp-node-2",
+                "cpu": "0.21%",
+                "mem": "136.1MiB / 3.679GiB",
+                "net": "210MB / 29.9MB"
+              },
+              {
+                "container": "dcomp-node-4",
+                "cpu": "0.18%",
+                "mem": "58.35MiB / 3.679GiB",
+                "net": "71.5MB / 4.35MB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "0.22%",
+                "mem": "161.9MiB / 3.679GiB",
+                "net": "223MB / 71.9MB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "0.19%",
+                "mem": "128MiB / 3.679GiB",
+                "net": "190MB / 156MB"
+              },
+              {
+                "container": "dcomp-node-5",
+                "cpu": "0.19%",
+                "mem": "51.36MiB / 3.679GiB",
+                "net": "58.9MB / 111kB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "0.29%",
+                "mem": "105.8MiB / 3.679GiB",
+                "net": "7.38MB / 3.86MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "7.30%",
+                "mem": "59.26MiB / 3.679GiB",
+                "net": "2.93MB / 6.86MB"
+              }
+            ]
+          },
+          {
+            "run": 2,
+            "duracao_s": 5.579,
+            "vazao_mb_s": 4.302,
+            "latencia_media_ms": 2033.48,
+            "latencia_p95_ms": 3015.8922,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-8",
+                "cpu": "1.26%",
+                "mem": "54.87MiB / 3.679GiB",
+                "net": "12.6MB / 38.2kB"
+              },
+              {
+                "container": "dcomp-node-7",
+                "cpu": "0.69%",
+                "mem": "54.84MiB / 3.679GiB",
+                "net": "37.8MB / 87.8kB"
+              },
+              {
+                "container": "dcomp-node-6",
+                "cpu": "0.64%",
+                "mem": "54.82MiB / 3.679GiB",
+                "net": "37.9MB / 4.29MB"
+              },
+              {
+                "container": "dcomp-node-2",
+                "cpu": "0.15%",
+                "mem": "136.1MiB / 3.679GiB",
+                "net": "210MB / 29.9MB"
+              },
+              {
+                "container": "dcomp-node-4",
+                "cpu": "24.25%",
+                "mem": "95.95MiB / 3.679GiB",
+                "net": "79.9MB / 4.36MB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "0.17%",
+                "mem": "160MiB / 3.679GiB",
+                "net": "236MB / 84.5MB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "0.18%",
+                "mem": "127.9MiB / 3.679GiB",
+                "net": "190MB / 156MB"
+              },
+              {
+                "container": "dcomp-node-5",
+                "cpu": "0.12%",
+                "mem": "51.65MiB / 3.679GiB",
+                "net": "67.3MB / 120kB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "3.18%",
+                "mem": "105.8MiB / 3.679GiB",
+                "net": "7.5MB / 3.98MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "0.60%",
+                "mem": "59.34MiB / 3.679GiB",
+                "net": "2.99MB / 6.95MB"
+              }
+            ]
+          },
+          {
+            "run": 3,
+            "duracao_s": 5.783,
+            "vazao_mb_s": 4.15,
+            "latencia_media_ms": 2123.85,
+            "latencia_p95_ms": 3310.7171,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-8",
+                "cpu": "4.13%",
+                "mem": "55.25MiB / 3.679GiB",
+                "net": "29.4MB / 71.8kB"
+              },
+              {
+                "container": "dcomp-node-7",
+                "cpu": "12.32%",
+                "mem": "59.36MiB / 3.679GiB",
+                "net": "54.7MB / 12.7MB"
+              },
+              {
+                "container": "dcomp-node-6",
+                "cpu": "16.17%",
+                "mem": "58.65MiB / 3.679GiB",
+                "net": "58.9MB / 16.9MB"
+              },
+              {
+                "container": "dcomp-node-2",
+                "cpu": "0.14%",
+                "mem": "136.4MiB / 3.679GiB",
+                "net": "223MB / 29.9MB"
+              },
+              {
+                "container": "dcomp-node-4",
+                "cpu": "0.12%",
+                "mem": "95.94MiB / 3.679GiB",
+                "net": "79.9MB / 4.37MB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "10.37%",
+                "mem": "159.4MiB / 3.679GiB",
+                "net": "248MB / 93MB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "0.17%",
+                "mem": "128.1MiB / 3.679GiB",
+                "net": "202MB / 156MB"
+              },
+              {
+                "container": "dcomp-node-5",
+                "cpu": "0.36%",
+                "mem": "84.46MiB / 3.679GiB",
+                "net": "84.1MB / 138kB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "23.68%",
+                "mem": "105.8MiB / 3.679GiB",
+                "net": "7.67MB / 4.15MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "12.73%",
+                "mem": "59.42MiB / 3.679GiB",
+                "net": "3.08MB / 7.08MB"
+              }
+            ]
+          }
+        ]
+      },
+      "12": {
+        "nos": 12,
+        "vazao_mb_s": {
+          "n": 3,
+          "media": 1.5481,
+          "desvio": 0.4044,
+          "ic95_meia_largura": 1.0046,
+          "ic95_inf": 0.5435,
+          "ic95_sup": 2.5527
+        },
+        "latencia_media_ms": {
+          "n": 3,
+          "media": 5597.8861,
+          "desvio": 619.0485,
+          "ic95_meia_largura": 1537.9257,
+          "ic95_inf": 4059.9604,
+          "ic95_sup": 7135.8119
+        },
+        "latencia_p95_ms": {
+          "n": 3,
+          "media": 9843.8491,
+          "desvio": 2331.3767,
+          "ic95_meia_largura": 5791.9282,
+          "ic95_inf": 4051.9209,
+          "ic95_sup": 15635.7773
+        },
+        "speedup_vs_3_nos": 0.29,
+        "eficiencia": 0.072,
+        "metrics_controller": {
+          "nodes_by_status": {
+            "ALIVE": 12,
+            "SUSPECT": 0,
+            "DEAD": 0,
+            "DRAINING": 0
+          },
+          "replicas_by_status": {
+            "PENDING": 0,
+            "VERIFIED": 659,
+            "COPYING": 1,
+            "CORRUPTED": 0
+          },
+          "files_by_status": {
+            "WRITING": 0,
+            "HEALTHY": 219,
+            "SUB_REPLICATED": 0,
+            "RECOVERING": 1,
+            "CORRUPTED": 0
+          },
+          "uptime_sec": 421.356,
+          "collected_at": "2026-11-30T03:45:36.731397+00:00",
+          "latency_ms": {
+            "overall": {
+              "count": 745,
+              "avg": 180.737,
+              "min": 5.164,
+              "max": 15461.059,
+              "p50": 48.963,
+              "p95": 452.243,
+              "p99": 1207.217,
+              "last": 32.809,
+              "error_count": 2
+            },
+            "file_write_e2e": {
+              "count": 76,
+              "avg": 1854.598,
+              "min": 257.582,
+              "max": 5599.696,
+              "p50": 1371.521,
+              "p95": 5345.933,
+              "p99": 5528.511,
+              "last": 2573.738
+            },
+            "by_route": {
+              "GET /cluster/status": {
+                "count": 108,
+                "avg": 86.441,
+                "min": 8.039,
+                "max": 745.575,
+                "p50": 40.71,
+                "p95": 243.721,
+                "p99": 615.469,
+                "last": 11.776,
+                "error_count": 0
+              },
+              "GET /metrics": {
+                "count": 3,
+                "avg": 15.154,
+                "min": 11.18,
+                "max": 22.974,
+                "p50": 11.308,
+                "p95": 21.807,
+                "p99": 22.74,
+                "last": 11.18,
+                "error_count": 0
+              },
+              "POST /files/allocate": {
+                "count": 76,
+                "avg": 136.399,
+                "min": 42.461,
+                "max": 541.089,
+                "p50": 110.895,
+                "p95": 256.408,
+                "p99": 534.957,
+                "last": 176.083,
+                "error_count": 0
+              },
+              "POST /files/commit": {
+                "count": 76,
+                "avg": 146.57,
+                "min": 30.615,
+                "max": 1121.964,
+                "p50": 93.974,
+                "p95": 269.007,
+                "p99": 1080.578,
+                "last": 147.192,
+                "error_count": 0
+              },
+              "POST /nodes/heartbeat": {
+                "count": 466,
+                "avg": 94.479,
+                "min": 5.164,
+                "max": 1233.575,
+                "p50": 32.628,
+                "p95": 429.681,
+                "p99": 970.065,
+                "last": 32.809,
+                "error_count": 2
+              },
+              "POST /nodes/register": {
+                "count": 16,
+                "avg": 3733.462,
+                "min": 21.067,
+                "max": 15461.059,
+                "p50": 395.077,
+                "p95": 14737.688,
+                "p99": 15316.385,
+                "last": 204.541,
+                "error_count": 0
+              }
+            }
+          },
+          "throughput": {
+            "requests_total": 745,
+            "requests_per_sec": 1.768,
+            "recent_60s_requests_per_sec": 3.067,
+            "committed_files_total": 76,
+            "committed_blocks_total": 76,
+            "committed_bytes_total": 318767104,
+            "write_ops_per_sec": 0.18,
+            "write_mb_per_sec_avg": 2.157,
+            "recent_60s_write_mb_per_sec": 1.2,
+            "replicated_blocks_total": 94,
+            "replicated_bytes_total": 394264576,
+            "replication_mb_per_sec_avg": 4.46,
+            "recent_60s_replication_mb_per_sec": 0.8
+          },
+          "recovery": {
+            "node_failures_detected_total": 7,
+            "corruptions_reported_total": 0,
+            "dead_node_reregistrations_forced_total": 2,
+            "active_degraded_entries": 0,
+            "failed_replications_total": 0,
+            "last_failure_detected_at": "2026-11-30T03:42:49.575886+00:00",
+            "last_recovery_completed_at": "2026-11-30T03:45:31.398970+00:00",
+            "block_replication_sec": {
+              "count": 94,
+              "avg": 0.897,
+              "min": 0.17,
+              "max": 4.57,
+              "p50": 0.472,
+              "p95": 2.573,
+              "p99": 4.447,
+              "last": 0.552
+            },
+            "entry_recovery_sec": {
+              "count": 229,
+              "avg": 26.095,
+              "min": 0.57,
+              "max": 55.631,
+              "p50": 25.622,
+              "p95": 55.629,
+              "p99": 55.631,
+              "last": 26.703
+            },
+            "recovery_throughput_mb_per_sec": 4.46
+          }
+        },
+        "amostras": [
+          {
+            "run": 1,
+            "duracao_s": 12.044,
+            "vazao_mb_s": 1.993,
+            "latencia_media_ms": 4890.39,
+            "latencia_p95_ms": 7305.1099,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-11",
+                "cpu": "9.82%",
+                "mem": "50.73MiB / 3.679GiB",
+                "net": "5.09kB / 5.69kB"
+              },
+              {
+                "container": "dcomp-node-10",
+                "cpu": "9.07%",
+                "mem": "51.13MiB / 3.679GiB",
+                "net": "8.41MB / 14.2kB"
+              },
+              {
+                "container": "dcomp-node-9",
+                "cpu": "19.43%",
+                "mem": "48.84MiB / 3.679GiB",
+                "net": "4.92kB / 5.57kB"
+              },
+              {
+                "container": "dcomp-node-12",
+                "cpu": "9.31%",
+                "mem": "50.63MiB / 3.679GiB",
+                "net": "4.9kB / 5.63kB"
+              },
+              {
+                "container": "dcomp-node-8",
+                "cpu": "18.44%",
+                "mem": "51.84MiB / 3.679GiB",
+                "net": "37.9MB / 96.5kB"
+              },
+              {
+                "container": "dcomp-node-7",
+                "cpu": "4.36%",
+                "mem": "55.59MiB / 3.679GiB",
+                "net": "58.9MB / 12.7MB"
+              },
+              {
+                "container": "dcomp-node-6",
+                "cpu": "9.04%",
+                "mem": "55.68MiB / 3.679GiB",
+                "net": "63.1MB / 17MB"
+              },
+              {
+                "container": "dcomp-node-2",
+                "cpu": "1.95%",
+                "mem": "88.07MiB / 3.679GiB",
+                "net": "244MB / 30MB"
+              },
+              {
+                "container": "dcomp-node-4",
+                "cpu": "1.27%",
+                "mem": "58.73MiB / 3.679GiB",
+                "net": "79.9MB / 4.37MB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "84.71%",
+                "mem": "68.46MiB / 3.679GiB",
+                "net": "274MB / 101MB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "1.50%",
+                "mem": "67.49MiB / 3.679GiB",
+                "net": "228MB / 156MB"
+              },
+              {
+                "container": "dcomp-node-5",
+                "cpu": "1.13%",
+                "mem": "54.07MiB / 3.679GiB",
+                "net": "84.1MB / 143kB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "38.58%",
+                "mem": "103.2MiB / 3.679GiB",
+                "net": "7.99MB / 4.43MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "42.56%",
+                "mem": "58.53MiB / 3.679GiB",
+                "net": "3.25MB / 7.31MB"
+              }
+            ]
+          },
+          {
+            "run": 2,
+            "duracao_s": 19.963,
+            "vazao_mb_s": 1.202,
+            "latencia_media_ms": 5863.26,
+            "latencia_p95_ms": 10337.7061,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-11",
+                "cpu": "0.14%",
+                "mem": "51.38MiB / 3.679GiB",
+                "net": "12.7MB / 57kB"
+              },
+              {
+                "container": "dcomp-node-10",
+                "cpu": "29.93%",
+                "mem": "58.51MiB / 3.679GiB",
+                "net": "25.3MB / 12.7MB"
+              },
+              {
+                "container": "dcomp-node-9",
+                "cpu": "0.13%",
+                "mem": "48.7MiB / 3.679GiB",
+                "net": "7.93kB / 9.71kB"
+              },
+              {
+                "container": "dcomp-node-12",
+                "cpu": "0.15%",
+                "mem": "51.12MiB / 3.679GiB",
+                "net": "12.6MB / 44.4kB"
+              },
+              {
+                "container": "dcomp-node-8",
+                "cpu": "0.21%",
+                "mem": "54.08MiB / 3.679GiB",
+                "net": "37.9MB / 101kB"
+              },
+              {
+                "container": "dcomp-node-7",
+                "cpu": "0.18%",
+                "mem": "57.48MiB / 3.679GiB",
+                "net": "58.9MB / 12.7MB"
+              },
+              {
+                "container": "dcomp-node-6",
+                "cpu": "0.17%",
+                "mem": "56MiB / 3.679GiB",
+                "net": "63.1MB / 17MB"
+              },
+              {
+                "container": "dcomp-node-2",
+                "cpu": "6.74%",
+                "mem": "74.26MiB / 3.679GiB",
+                "net": "261MB / 42.6MB"
+              },
+              {
+                "container": "dcomp-node-4",
+                "cpu": "8.21%",
+                "mem": "88.1MiB / 3.679GiB",
+                "net": "101MB / 4.42MB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "12.63%",
+                "mem": "72.45MiB / 3.679GiB",
+                "net": "282MB / 106MB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "0.13%",
+                "mem": "61.89MiB / 3.679GiB",
+                "net": "240MB / 156MB"
+              },
+              {
+                "container": "dcomp-node-5",
+                "cpu": "0.40%",
+                "mem": "53.41MiB / 3.679GiB",
+                "net": "88.3MB / 150kB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "5.26%",
+                "mem": "103.1MiB / 3.679GiB",
+                "net": "8.25MB / 4.67MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "21.39%",
+                "mem": "59.43MiB / 3.679GiB",
+                "net": "3.39MB / 7.5MB"
+              }
+            ]
+          },
+          {
+            "run": 3,
+            "duracao_s": 16.559,
+            "vazao_mb_s": 1.449,
+            "latencia_media_ms": 6040.0,
+            "latencia_p95_ms": 11888.7313,
+            "docker_stats": [
+              {
+                "container": "dcomp-node-11",
+                "cpu": "0.17%",
+                "mem": "51.3MiB / 3.679GiB",
+                "net": "12.7MB / 61.2kB"
+              },
+              {
+                "container": "dcomp-node-10",
+                "cpu": "0.12%",
+                "mem": "75.84MiB / 3.679GiB",
+                "net": "25.3MB / 12.7MB"
+              },
+              {
+                "container": "dcomp-node-9",
+                "cpu": "0.15%",
+                "mem": "48.61MiB / 3.679GiB",
+                "net": "10.8kB / 13.9kB"
+              },
+              {
+                "container": "dcomp-node-12",
+                "cpu": "0.14%",
+                "mem": "54.68MiB / 3.679GiB",
+                "net": "12.6MB / 48.6kB"
+              },
+              {
+                "container": "dcomp-node-8",
+                "cpu": "0.15%",
+                "mem": "53.65MiB / 3.679GiB",
+                "net": "37.9MB / 105kB"
+              },
+              {
+                "container": "dcomp-node-7",
+                "cpu": "0.19%",
+                "mem": "56.98MiB / 3.679GiB",
+                "net": "58.9MB / 12.7MB"
+              },
+              {
+                "container": "dcomp-node-6",
+                "cpu": "0.15%",
+                "mem": "55.63MiB / 3.679GiB",
+                "net": "63.1MB / 17MB"
+              },
+              {
+                "container": "dcomp-node-2",
+                "cpu": "0.15%",
+                "mem": "65.93MiB / 3.679GiB",
+                "net": "294MB / 42.7MB"
+              },
+              {
+                "container": "dcomp-node-4",
+                "cpu": "0.16%",
+                "mem": "75.93MiB / 3.679GiB",
+                "net": "105MB / 4.43MB"
+              },
+              {
+                "container": "dcomp-node-1",
+                "cpu": "0.14%",
+                "mem": "65.47MiB / 3.679GiB",
+                "net": "307MB / 118MB"
+              },
+              {
+                "container": "dcomp-node-3",
+                "cpu": "93.65%",
+                "mem": "105.3MiB / 3.679GiB",
+                "net": "265MB / 156MB"
+              },
+              {
+                "container": "dcomp-node-5",
+                "cpu": "0.16%",
+                "mem": "70.09MiB / 3.679GiB",
+                "net": "88.3MB / 155kB"
+              },
+              {
+                "container": "dcomp-controller",
+                "cpu": "0.13%",
+                "mem": "102.6MiB / 3.679GiB",
+                "net": "8.45MB / 4.85MB"
+              },
+              {
+                "container": "dcomp-postgres",
+                "cpu": "10.05%",
+                "mem": "59.8MiB / 3.679GiB",
+                "net": "3.5MB / 7.64MB"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "E2": {
+    "experimento": "E2",
+    "file_mb": 4,
+    "resultados": {
+      "1": {
+        "clientes": 1,
+        "vazao_mb_s": {
+          "n": 3,
+          "media": 0.9272,
+          "desvio": 0.4825,
+          "ic95_meia_largura": 1.1986,
+          "ic95_inf": -0.2714,
+          "ic95_sup": 2.1257
+        },
+        "latencia_media_ms": {
+          "n": 3,
+          "media": 3150.3031,
+          "desvio": 3751.383,
+          "ic95_meia_largura": 9319.704,
+          "ic95_inf": -6169.401,
+          "ic95_sup": 12470.0071
+        },
+        "latencia_p95_ms": {
+          "n": 3,
+          "media": 3150.3031,
+          "desvio": 3751.383,
+          "ic95_meia_largura": 9319.704,
+          "ic95_inf": -6169.401,
+          "ic95_sup": 12470.0071
+        },
+        "erros_total": 0,
+        "docker_stats": [
+          {
+            "container": "dcomp-node-2",
+            "cpu": "56.00%",
+            "mem": "115.3MiB / 3.679GiB",
+            "net": "336MB / 47MB"
+          },
+          {
+            "container": "dcomp-node-4",
+            "cpu": "0.56%",
+            "mem": "68.16MiB / 3.679GiB",
+            "net": "105MB / 4.43MB"
+          },
+          {
+            "container": "dcomp-node-1",
+            "cpu": "102.06%",
+            "mem": "85.26MiB / 3.679GiB",
+            "net": "349MB / 127MB"
+          },
+          {
+            "container": "dcomp-node-3",
+            "cpu": "0.90%",
+            "mem": "84.48MiB / 3.679GiB",
+            "net": "286MB / 156MB"
+          },
+          {
+            "container": "dcomp-node-5",
+            "cpu": "2.51%",
+            "mem": "83.7MiB / 3.679GiB",
+            "net": "88.4MB / 42.2MB"
+          },
+          {
+            "container": "dcomp-controller",
+            "cpu": "23.58%",
+            "mem": "103.6MiB / 3.679GiB",
+            "net": "8.86MB / 5.2MB"
+          },
+          {
+            "container": "dcomp-postgres",
+            "cpu": "10.45%",
+            "mem": "59.76MiB / 3.679GiB",
+            "net": "3.68MB / 7.98MB"
+          }
+        ]
+      },
+      "2": {
+        "clientes": 2,
+        "vazao_mb_s": {
+          "n": 3,
+          "media": 1.2705,
+          "desvio": 0.3922,
+          "ic95_meia_largura": 0.9743,
+          "ic95_inf": 0.2962,
+          "ic95_sup": 2.2448
+        },
+        "latencia_media_ms": {
+          "n": 3,
+          "media": 5408.9121,
+          "desvio": 2267.4164,
+          "ic95_meia_largura": 5633.0292,
+          "ic95_inf": -224.1171,
+          "ic95_sup": 11041.9413
+        },
+        "latencia_p95_ms": {
+          "n": 3,
+          "media": 5920.3057,
+          "desvio": 2246.446,
+          "ic95_meia_largura": 5580.9316,
+          "ic95_inf": 339.3741,
+          "ic95_sup": 11501.2372
+        },
+        "erros_total": 0,
+        "docker_stats": [
+          {
+            "container": "dcomp-node-2",
+            "cpu": "0.18%",
+            "mem": "90.24MiB / 3.679GiB",
+            "net": "358MB / 55.4MB"
+          },
+          {
+            "container": "dcomp-node-4",
+            "cpu": "0.19%",
+            "mem": "77.68MiB / 3.679GiB",
+            "net": "118MB / 8.67MB"
+          },
+          {
+            "container": "dcomp-node-1",
+            "cpu": "0.18%",
+            "mem": "91.52MiB / 3.679GiB",
+            "net": "358MB / 144MB"
+          },
+          {
+            "container": "dcomp-node-3",
+            "cpu": "0.20%",
+            "mem": "70.45MiB / 3.679GiB",
+            "net": "328MB / 156MB"
+          },
+          {
+            "container": "dcomp-node-5",
+            "cpu": "0.23%",
+            "mem": "86MiB / 3.679GiB",
+            "net": "109MB / 42.2MB"
+          },
+          {
+            "container": "dcomp-controller",
+            "cpu": "0.19%",
+            "mem": "103.6MiB / 3.679GiB",
+            "net": "9.11MB / 5.43MB"
+          },
+          {
+            "container": "dcomp-postgres",
+            "cpu": "0.00%",
+            "mem": "65.5MiB / 3.679GiB",
+            "net": "3.81MB / 8.18MB"
+          }
+        ]
+      },
+      "4": {
+        "clientes": 4,
+        "vazao_mb_s": {
+          "n": 3,
+          "media": 2.5499,
+          "desvio": 0.7993,
+          "ic95_meia_largura": 1.9858,
+          "ic95_inf": 0.5641,
+          "ic95_sup": 4.5358
+        },
+        "latencia_media_ms": {
+          "n": 3,
+          "media": 4804.5622,
+          "desvio": 1479.0136,
+          "ic95_meia_largura": 3674.3701,
+          "ic95_inf": 1130.1922,
+          "ic95_sup": 8478.9323
+        },
+        "latencia_p95_ms": {
+          "n": 3,
+          "media": 5835.4599,
+          "desvio": 1738.3501,
+          "ic95_meia_largura": 4318.6495,
+          "ic95_inf": 1516.8103,
+          "ic95_sup": 10154.1094
+        },
+        "erros_total": 0,
+        "docker_stats": [
+          {
+            "container": "dcomp-node-2",
+            "cpu": "159.18%",
+            "mem": "140.8MiB / 3.679GiB",
+            "net": "421MB / 64MB"
+          },
+          {
+            "container": "dcomp-node-4",
+            "cpu": "4.38%",
+            "mem": "66.31MiB / 3.679GiB",
+            "net": "143MB / 8.72MB"
+          },
+          {
+            "container": "dcomp-node-1",
+            "cpu": "4.51%",
+            "mem": "77.8MiB / 3.679GiB",
+            "net": "400MB / 182MB"
+          },
+          {
+            "container": "dcomp-node-3",
+            "cpu": "1.81%",
+            "mem": "97.3MiB / 3.679GiB",
+            "net": "400MB / 156MB"
+          },
+          {
+            "container": "dcomp-node-5",
+            "cpu": "1.45%",
+            "mem": "70MiB / 3.679GiB",
+            "net": "109MB / 46.4MB"
+          },
+          {
+            "container": "dcomp-controller",
+            "cpu": "1.67%",
+            "mem": "103.7MiB / 3.679GiB",
+            "net": "9.5MB / 5.8MB"
+          },
+          {
+            "container": "dcomp-postgres",
+            "cpu": "0.17%",
+            "mem": "66.69MiB / 3.679GiB",
+            "net": "4.02MB / 8.5MB"
+          }
+        ]
+      },
+      "8": {
+        "clientes": 8,
+        "vazao_mb_s": {
+          "n": 3,
+          "media": 4.3738,
+          "desvio": 0.7796,
+          "ic95_meia_largura": 1.9368,
+          "ic95_inf": 2.437,
+          "ic95_sup": 6.3106
+        },
+        "latencia_media_ms": {
+          "n": 3,
+          "media": 4852.9764,
+          "desvio": 1100.5594,
+          "ic95_meia_largura": 2734.1617,
+          "ic95_inf": 2118.8146,
+          "ic95_sup": 7587.1381
+        },
+        "latencia_p95_ms": {
+          "n": 3,
+          "media": 6661.8536,
+          "desvio": 1379.8191,
+          "ic95_meia_largura": 3427.9372,
+          "ic95_inf": 3233.9164,
+          "ic95_sup": 10089.7908
+        },
+        "erros_total": 0,
+        "docker_stats": [
+          {
+            "container": "dcomp-node-2",
+            "cpu": "0.35%",
+            "mem": "145.7MiB / 3.679GiB",
+            "net": "509MB / 76.8MB"
+          },
+          {
+            "container": "dcomp-node-4",
+            "cpu": "18.30%",
+            "mem": "81.72MiB / 3.679GiB",
+            "net": "231MB / 8.89MB"
+          },
+          {
+            "container": "dcomp-node-1",
+            "cpu": "18.18%",
+            "mem": "77.43MiB / 3.679GiB",
+            "net": "493MB / 220MB"
+          },
+          {
+            "container": "dcomp-node-3",
+            "cpu": "0.19%",
+            "mem": "96.32MiB / 3.679GiB",
+            "net": "480MB / 173MB"
+          },
+          {
+            "container": "dcomp-node-5",
+            "cpu": "89.67%",
+            "mem": "99.25MiB / 3.679GiB",
+            "net": "147MB / 46.5MB"
+          },
+          {
+            "container": "dcomp-controller",
+            "cpu": "45.33%",
+            "mem": "103.7MiB / 3.679GiB",
+            "net": "10.1MB / 6.39MB"
+          },
+          {
+            "container": "dcomp-postgres",
+            "cpu": "22.28%",
+            "mem": "69.77MiB / 3.679GiB",
+            "net": "4.35MB / 9.02MB"
+          }
+        ]
+      },
+      "16": {
+        "clientes": 16,
+        "vazao_mb_s": {
+          "n": 3,
+          "media": 2.8769,
+          "desvio": 0.7562,
+          "ic95_meia_largura": 1.8786,
+          "ic95_inf": 0.9982,
+          "ic95_sup": 4.7555
+        },
+        "latencia_media_ms": {
+          "n": 3,
+          "media": 17066.7395,
+          "desvio": 5656.3198,
+          "ic95_meia_largura": 14052.2114,
+          "ic95_inf": 3014.5281,
+          "ic95_sup": 31118.9509
+        },
+        "latencia_p95_ms": {
+          "n": 3,
+          "media": 21052.7005,
+          "desvio": 5917.2579,
+          "ic95_meia_largura": 14700.4699,
+          "ic95_inf": 6352.2306,
+          "ic95_sup": 35753.1704
+        },
+        "erros_total": 0,
+        "docker_stats": [
+          {
+            "container": "dcomp-node-2",
+            "cpu": "0.15%",
+            "mem": "125.6MiB / 3.679GiB",
+            "net": "736MB / 182MB"
+          },
+          {
+            "container": "dcomp-node-4",
+            "cpu": "0.21%",
+            "mem": "90.59MiB / 3.679GiB",
+            "net": "387MB / 13.5MB"
+          },
+          {
+            "container": "dcomp-node-1",
+            "cpu": "89.69%",
+            "mem": "158.6MiB / 3.679GiB",
+            "net": "648MB / 258MB"
+          },
+          {
+            "container": "dcomp-node-3",
+            "cpu": "0.15%",
+            "mem": "94.9MiB / 3.679GiB",
+            "net": "711MB / 208MB"
+          },
+          {
+            "container": "dcomp-node-5",
+            "cpu": "0.18%",
+            "mem": "73.83MiB / 3.679GiB",
+            "net": "152MB / 50.7MB"
+          },
+          {
+            "container": "dcomp-controller",
+            "cpu": "0.20%",
+            "mem": "103.1MiB / 3.679GiB",
+            "net": "11.4MB / 7.71MB"
+          },
+          {
+            "container": "dcomp-postgres",
+            "cpu": "0.01%",
+            "mem": "66.76MiB / 3.679GiB",
+            "net": "5.15MB / 10.1MB"
+          }
+        ]
+      },
+      "32": {
+        "clientes": 32,
+        "vazao_mb_s": {
+          "n": 3,
+          "media": 3.4458,
+          "desvio": 0.2155,
+          "ic95_meia_largura": 0.5353,
+          "ic95_inf": 2.9105,
+          "ic95_sup": 3.9812
+        },
+        "latencia_media_ms": {
+          "n": 3,
+          "media": 25518.956,
+          "desvio": 2142.111,
+          "ic95_meia_largura": 5321.7281,
+          "ic95_inf": 20197.2279,
+          "ic95_sup": 30840.6841
+        },
+        "latencia_p95_ms": {
+          "n": 3,
+          "media": 32680.4542,
+          "desvio": 2514.4801,
+          "ic95_meia_largura": 6246.819,
+          "ic95_inf": 26433.6351,
+          "ic95_sup": 38927.2732
+        },
+        "erros_total": 0,
+        "docker_stats": [
+          {
+            "container": "dcomp-node-2",
+            "cpu": "126.37%",
+            "mem": "141.7MiB / 3.679GiB",
+            "net": "1.21GB / 310MB"
+          },
+          {
+            "container": "dcomp-node-4",
+            "cpu": "84.31%",
+            "mem": "144.9MiB / 3.679GiB",
+            "net": "686MB / 52.1MB"
+          },
+          {
+            "container": "dcomp-node-1",
+            "cpu": "0.31%",
+            "mem": "78.09MiB / 3.679GiB",
+            "net": "825MB / 258MB"
+          },
+          {
+            "container": "dcomp-node-3",
+            "cpu": "1.24%",
+            "mem": "119.7MiB / 3.679GiB",
+            "net": "1.06GB / 313MB"
+          },
+          {
+            "container": "dcomp-node-5",
+            "cpu": "127.42%",
+            "mem": "76.89MiB / 3.679GiB",
+            "net": "337MB / 51.2MB"
+          },
+          {
+            "container": "dcomp-controller",
+            "cpu": "1.18%",
+            "mem": "103.8MiB / 3.679GiB",
+            "net": "13.9MB / 10.2MB"
+          },
+          {
+            "container": "dcomp-postgres",
+            "cpu": "0.17%",
+            "mem": "51.57MiB / 3.679GiB",
+            "net": "6.85MB / 12.1MB"
+          }
+        ]
+      }
+    }
+  },
+  "E8": {
+    "experimento": "E8",
+    "file_mb": 4,
+    "tempo_descoberta_s": {
+      "n": 3,
+      "media": 14.842,
+      "desvio": 13.1262,
+      "ic95_meia_largura": 32.6099,
+      "ic95_inf": -17.7679,
+      "ic95_sup": 47.4519
+    },
+    "latencia_antes_ms": {
+      "n": 3,
+      "media": 1910.2513,
+      "desvio": 2156.7881,
+      "ic95_meia_largura": 5358.1912,
+      "ic95_inf": -3447.9398,
+      "ic95_sup": 7268.4425
+    },
+    "latencia_durante_ms": {
+      "n": 3,
+      "media": 1800.0039,
+      "desvio": 1615.3564,
+      "ic95_meia_largura": 4013.0917,
+      "ic95_inf": -2213.0878,
+      "ic95_sup": 5813.0956
+    },
+    "latencia_depois_ms": {
+      "n": 3,
+      "media": 3899.9733,
+      "desvio": 5068.4186,
+      "ic95_meia_largura": 12591.6659,
+      "ic95_inf": -8691.6926,
+      "ic95_sup": 16491.6393
+    },
+    "series": [
+      {
+        "run": 1,
+        "tempo_descoberta_s": 8.027,
+        "tempo_api_s": 2.769,
+        "pontos": [
+          {
+            "t_utc": "2026-11-30T03:50:45.818480+00:00",
+            "fase": "antes",
+            "lat_ms": 1545.49,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:50:47.686764+00:00",
+            "fase": "antes",
+            "lat_ms": 905.95,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:50:48.984547+00:00",
+            "fase": "antes",
+            "lat_ms": 477.88,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:50:50.362381+00:00",
+            "fase": "durante",
+            "lat_ms": 549.54,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:50:51.893350+00:00",
+            "fase": "durante",
+            "lat_ms": 621.32,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:50:53.969821+00:00",
+            "fase": "durante",
+            "lat_ms": 1118.25,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:50:56.494664+00:00",
+            "fase": "durante",
+            "lat_ms": 1512.18,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:50:57.878546+00:00",
+            "fase": "depois",
+            "lat_ms": 681.43,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:50:58.958774+00:00",
+            "fase": "depois",
+            "lat_ms": 399.9,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:00.208902+00:00",
+            "fase": "depois",
+            "lat_ms": 522.48,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:01.826116+00:00",
+            "fase": "depois",
+            "lat_ms": 738.98,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:03.114575+00:00",
+            "fase": "depois",
+            "lat_ms": 513.41,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:04.316053+00:00",
+            "fase": "depois",
+            "lat_ms": 399.19,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "run": 2,
+        "tempo_descoberta_s": 6.525,
+        "tempo_api_s": 3.963,
+        "pontos": [
+          {
+            "t_utc": "2026-11-30T03:51:29.263556+00:00",
+            "fase": "antes",
+            "lat_ms": 625.12,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:30.504826+00:00",
+            "fase": "antes",
+            "lat_ms": 528.62,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:31.332371+00:00",
+            "fase": "antes",
+            "lat_ms": 218.05,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:32.198179+00:00",
+            "fase": "antes",
+            "lat_ms": 209.97,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:33.202363+00:00",
+            "fase": "antes",
+            "lat_ms": 306.86,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:34.682409+00:00",
+            "fase": "durante",
+            "lat_ms": 630.96,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:35.971008+00:00",
+            "fase": "durante",
+            "lat_ms": 418.31,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:38.293158+00:00",
+            "fase": "durante",
+            "lat_ms": 1485.55,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:39.708519+00:00",
+            "fase": "durante",
+            "lat_ms": 612.47,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:41.447412+00:00",
+            "fase": "depois",
+            "lat_ms": 725.97,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:43.029935+00:00",
+            "fase": "depois",
+            "lat_ms": 649.92,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:46.239229+00:00",
+            "fase": "depois",
+            "lat_ms": 2266.89,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:51:49.189189+00:00",
+            "fase": "depois",
+            "lat_ms": 2066.04,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "run": 3,
+        "tempo_descoberta_s": 29.974,
+        "tempo_api_s": 19.373,
+        "pontos": [
+          {
+            "t_utc": "2026-11-30T03:52:09.323706+00:00",
+            "fase": "antes",
+            "lat_ms": 4376.59,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:52:13.743537+00:00",
+            "fase": "durante",
+            "lat_ms": 3343.53,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:52:19.150033+00:00",
+            "fase": "durante",
+            "lat_ms": 4141.51,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:52:24.062754+00:00",
+            "fase": "durante",
+            "lat_ms": 3793.6,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:52:29.844112+00:00",
+            "fase": "durante",
+            "lat_ms": 4774.45,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:52:34.204657+00:00",
+            "fase": "durante",
+            "lat_ms": 3367.73,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:52:37.744089+00:00",
+            "fase": "durante",
+            "lat_ms": 2556.38,
+            "ok": true
+          },
+          {
+            "t_utc": "2026-11-30T03:52:48.573184+00:00",
+            "fase": "depois",
+            "lat_ms": 9730.15,
+            "ok": true
+          }
+        ]
+      }
+    ]
+  }
+}
