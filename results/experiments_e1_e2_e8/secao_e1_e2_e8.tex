@@ -1,0 +1,36 @@
+% Trecho gerado automaticamente por scripts/plot_e1_e2_e8.py
+
+\subsection{Ambiente de Testes e Baseline}
+SO: \texttt{Windows-11-10.0.26300-SP0}; CPU: 12 threads; RAM: 7.71\,GB; Docker: \texttt{Docker version 29.7.2, build a7dcaa6}. Baseline: escrita disco = 1038.04\,MB/s, leitura disco = 1246.71\,MB/s, ping loopback = 1.0\,ms, iperf3 = None\,Mbps.
+
+\subsection{E1 --- Escalabilidade por Número de Nós (3, 5, 8 e 12 nós)}
+\begin{table}[!htbp]\centering\footnotesize
+\begin{tabular}{c c c c c c}\toprule
+\textbf{Nós} & \textbf{Vazão (MB/s)} & \textbf{Lat. Média (ms)} & \textbf{Lat. P95 (ms)} & \textbf{Speedup} & \textbf{Eficiência} \\\midrule
+3 & 5.34 $\pm$ 1.59 & 1575.9 $\pm$ 434.4 & 2698.1 $\pm$ 1532.9 & 1.00x & 1.00 \\
+5 & 3.73 $\pm$ 4.66 & 2788.6 $\pm$ 3209.9 & 4208.7 $\pm$ 5614.0 & 0.70x & 0.42 \\
+8 & 3.85 $\pm$ 1.64 & 2411.4 $\pm$ 1436.0 & 3626.3 $\pm$ 2025.5 & 0.72x & 0.27 \\
+12 & 1.55 $\pm$ 1.00 & 5597.9 $\pm$ 1537.9 & 9843.8 $\pm$ 5791.9 & 0.29x & 0.07 \\
+\bottomrule\end{tabular}
+\caption{E1: Escalabilidade horizontal (média $\pm$ IC 95\%).}
+\end{table}
+\begin{figure}[!htbp]\centering\includegraphics[width=0.95\textwidth]{figuras/e1_escalabilidade_nos.png}\caption{E1: Vazão e Speedup.}\end{figure}
+
+\subsection{E2 --- Escalabilidade por Clientes Simultâneos (1 a 32 clientes)}
+\begin{table}[!htbp]\centering\footnotesize
+\begin{tabular}{c c c c c}\toprule
+\textbf{Clientes} & \textbf{Vazão (MB/s)} & \textbf{Lat. Média (ms)} & \textbf{Lat. P95 (ms)} & \textbf{Erros} \\\midrule
+1 & 0.93 $\pm$ 1.20 & 3150.3 $\pm$ 9319.7 & 3150.3 $\pm$ 9319.7 & 0 \\
+2 & 1.27 $\pm$ 0.97 & 5408.9 $\pm$ 5633.0 & 5920.3 $\pm$ 5580.9 & 0 \\
+4 & 2.55 $\pm$ 1.99 & 4804.6 $\pm$ 3674.4 & 5835.5 $\pm$ 4318.6 & 0 \\
+8 & 4.37 $\pm$ 1.94 & 4853.0 $\pm$ 2734.2 & 6661.9 $\pm$ 3427.9 & 0 \\
+16 & 2.88 $\pm$ 1.88 & 17066.7 $\pm$ 14052.2 & 21052.7 $\pm$ 14700.5 & 0 \\
+32 & 3.45 $\pm$ 0.54 & 25519.0 $\pm$ 5321.7 & 32680.5 $\pm$ 6246.8 & 0 \\
+\bottomrule\end{tabular}
+\caption{E2: Desempenho sob concorrência de clientes (média $\pm$ IC 95\%).}
+\end{table}
+\begin{figure}[!htbp]\centering\includegraphics[width=0.95\textwidth]{figuras/e2_clientes_saturacao.png}\caption{E2: Vazão, Latência e ponto de saturação.}\end{figure}
+
+\subsection{E8 --- Entrada de Novo Nó sob Carga}
+A entrada do \texttt{node-6} sob carga contínua foi descoberta pelo controlador em $14.84 \pm 32.61$\,s. A latência média de escrita variou de $1910.3 \pm 5358.2$\,ms (antes) para $1800.0 \pm 4013.1$\,ms (durante) e $3900.0 \pm 12591.7$\,ms (depois).
+\begin{figure}[!htbp]\centering\includegraphics[width=0.8\textwidth]{figuras/e8_entrada_novo_no.png}\caption{E8: Impacto na latência durante a entrada de novo nó.}\end{figure}
