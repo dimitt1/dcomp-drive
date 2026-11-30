@@ -12,6 +12,8 @@
 | 1.0 | 4 | 3 | OK | 15.752 ± 6.033 | 230.453 ± 7.607 | 246.204 ± 7.610 | 3.153 ± 0.051 |
 | 1.0 | 8 | 3 | OK | 15.636 ± 8.159 | 127.687 ± 20.456 | 143.323 ± 13.885 | 6.215 ± 0.155 |
 
+**Protocolo:** resultados preliminares; as rodadas registradas não descartaram uma execução de aquecimento. O script atualizado registra uma execução de aquecimento por valor de concorrência e a exclui das médias.
+
 # E9 - Desempenho sob falha (média ± IC 95%)
 
 Repetições: 3 | Integridade: 100% OK
@@ -22,8 +24,10 @@ Repetições: 3 | Integridade: 100% OK
 | Tempo de re-replicação (s) | 36.051 ± 13.111 |
 | Tempo de recuperação total (s) | 54.711 ± 14.423 |
 | Vazão de recuperação (MB/s) | 3.214 ± 1.111 |
-| Disponibilidade durante falha+re-replicação (%) | 100.000 ± 0.000 |
-| Vazão de leitura normal (ops/s) | 5.816 ± 1.942 |
-| Vazão de leitura durante re-replicação (ops/s) | 0.983 ± 4.231 |
-| Latência P95 normal (ms) | 418.800 ± 257.625 |
-| Latência P95 durante re-replicação (ms) | 717.770 ± 3088.564 |
+| Disponibilidade durante falha+re-replicação (%) | N/D (sem amostras) |
+| Vazão de leitura normal (ops/s) | N/D (sem amostras) |
+| Vazão de leitura durante re-replicação (ops/s) | N/D (sem amostras) |
+| Latência P95 normal (ms) | N/D (sem amostras) |
+| Latência P95 durante re-replicação (ms) | N/D (sem amostras) |
+
+**Cobertura:** 3 de 3 repetições não tiveram operações observadas em todas as fases de falha e re-replicação. Disponibilidade e métricas da re-replicação aparecem como N/D quando restam menos de 3 amostras válidas.

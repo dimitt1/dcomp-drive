@@ -52,6 +52,7 @@ from timeseries_utils import (  # noqa: E402
     bin_events,
     label_phases,
     merge_samples,
+    measured_time,
     phase_stats,
 )
 
@@ -225,7 +226,6 @@ async def run_e7(runner: fts.FaultToleranceRunner, args: argparse.Namespace, fil
                 await asyncio.to_thread(compose, files, ["stop", victim])
                 t_detect = await wait_dead(runner, http, victim, args.e7_timeout, args.poll)
                 row["detected_at"] = fts.utc_now_iso()
-                row["resource_capture_at_detection"] = await capture_resources(files)
                 t_rec = await runner._wait_files_healthy(http, paths, timeout=args.e7_timeout)
                 row["recovered_at"] = fts.utc_now_iso()
                 row["resource_capture_after_recovery"] = await capture_resources(files)
@@ -239,6 +239,7 @@ async def run_e7(runner: fts.FaultToleranceRunner, args: argparse.Namespace, fil
                 row["files_verified"], row["files_corrupted"] = ok, bad
                 row["integrity_ok"] = bad == 0
         finally:
+            save_event_samples(out, rep, events)
             await restore_node(files, runner, http, victim)
             try:
                 await client.rm(remote_dir, recursive=True)
@@ -273,6 +274,7 @@ async def run_e9(runner: fts.FaultToleranceRunner, args: argparse.Namespace, fil
                 by_node = await runner._find_blocks_by_node(http, paths)
                 victim, lost_bytes = pick_victim(by_node)
                 row["victim"], row["replicated_bytes"] = victim, lost_bytes
+                row["resource_capture_before_failure"] = await capture_resources(files)
 
                 stop = asyncio.Event()
                 t0 = time.perf_counter()
@@ -287,20 +289,23 @@ async def run_e9(runner: fts.FaultToleranceRunner, args: argparse.Namespace, fil
                         started = time.perf_counter()
                         ok = False
                         try:
-                            await client.get(target, dest)
+                            await asyncio.wait_for(client.get(target, dest), timeout=args.e9_read_timeout)
                             ok = True
-                        except (ClientError, httpx.HTTPError, OSError):
+                        except (ClientError, httpx.HTTPError, OSError, TimeoutError):
                             pass
-                        elapsed = started - t0
-                        if elapsed >= warmup_until:
-                            events.append((elapsed - warmup_until, ok, (time.perf_counter() - started) * 1000.0))
+                        elapsed = measured_time(started - t0, warmup_until)
+                        if elapsed is not None:
+                            events.append((elapsed, ok, (time.perf_counter() - started) * 1000.0))
                         await asyncio.sleep(0.05)
 
                 async def sampler() -> None:
                     last_docker = -999.0
                     while not stop.is_set():
-                        t = time.perf_counter() - t0
+                        t = measured_time(time.perf_counter() - t0, warmup_until)
                         try:
+                            if t is None:
+                                await asyncio.sleep(1.0)
+                                continue
                             st = await runner._get_json(http, "/cluster/status")
                             nodes = st.get("nodes", [])
                             rep_status = (await runner._get_json(http, "/metrics")).get("replicas_by_status", {})
@@ -323,25 +328,20 @@ async def run_e9(runner: fts.FaultToleranceRunner, args: argparse.Namespace, fil
                 tasks.append(asyncio.create_task(sampler()))
                 try:
                     await asyncio.sleep(args.e9_warmup_sec + args.e9_baseline_sec)
-                    t_fault = time.perf_counter() - t0
-                    t_fault -= warmup_until
+                    t_fault = time.perf_counter() - t0 - warmup_until
                     row["fault_injected_at"] = fts.utc_now_iso()
                     row["warmup_discarded_sec"] = args.e9_warmup_sec
-                    row["resource_capture_before_failure"] = await capture_resources(files)
                     await asyncio.to_thread(compose, files, ["stop", victim])
-                    t_detect = await wait_dead(runner, http, victim, args.e9_timeout, args.poll) - t0
-                    t_detect -= warmup_until
+                    t_detect = await wait_dead(runner, http, victim, args.e9_timeout, args.poll) - t0 - warmup_until
                     row["detected_at"] = fts.utc_now_iso()
-                    t_rec = await runner._wait_files_healthy(http, paths, timeout=args.e9_timeout) - t0
-                    t_rec -= warmup_until
+                    t_rec = await runner._wait_files_healthy(http, paths, timeout=args.e9_timeout) - t0 - warmup_until
                     row["recovered_at"] = fts.utc_now_iso()
-                    row["resource_capture_at_detection"] = await capture_resources(files)
                     row["resource_capture_after_recovery"] = await capture_resources(files)
                     await asyncio.sleep(args.e9_post_sec)  # fase recuperada
                 finally:
                     stop.set()
                     await asyncio.gather(*tasks, return_exceptions=True)
-                end_t = time.perf_counter() - t0 - warmup_until
+                end_t = max(0.0, time.perf_counter() - t0 - warmup_until)
 
                 rerep = max(t_rec - t_detect, 1e-6)
                 row.update({
@@ -356,13 +356,17 @@ async def run_e9(runner: fts.FaultToleranceRunner, args: argparse.Namespace, fil
                 row["phases"] = phases
                 during = [phases[p] for p in ("failure", "re_replication") if p in phases]
                 total_during = sum(p["ops"] for p in during)
-                row["availability_during_failure_pct"] = (
-                    round(100.0 * sum(p["ok_ops"] for p in during) / total_during, 3) if total_during else 100.0
+                row["load_observed_all_failure_phases"] = all(
+                    phases.get(phase, {}).get("ops", 0) > 0 for phase in ("failure", "re_replication")
                 )
-                row["throughput_normal_ops_s"] = phases.get("normal", {}).get("throughput_ops_per_sec", 0.0)
-                row["p95_normal_ms"] = phases.get("normal", {}).get("p95_latency_ms", 0.0)
-                row["p95_rereplication_ms"] = phases.get("re_replication", {}).get("p95_latency_ms", 0.0)
-                row["throughput_rereplication_ops_s"] = phases.get("re_replication", {}).get("throughput_ops_per_sec", 0.0)
+                row["availability_during_failure_pct"] = (
+                    round(100.0 * sum(p["ok_ops"] for p in during) / total_during, 3)
+                    if total_during and row["load_observed_all_failure_phases"] else None
+                )
+                row["throughput_normal_ops_s"] = phases.get("normal", {}).get("throughput_ops_per_sec")
+                row["p95_normal_ms"] = phases.get("normal", {}).get("p95_latency_ms")
+                row["p95_rereplication_ms"] = phases.get("re_replication", {}).get("p95_latency_ms")
+                row["throughput_rereplication_ops_s"] = phases.get("re_replication", {}).get("throughput_ops_per_sec")
 
                 ok, bad = await verify_sample(client, hashes, tmp, len(paths))
                 row["files_verified"], row["files_corrupted"] = ok, bad
@@ -380,12 +384,12 @@ async def run_e9(runner: fts.FaultToleranceRunner, args: argparse.Namespace, fil
 
 
 def save_timeseries(out: Path, rep: int, series: list[dict[str, Any]], docker_rows: list[dict[str, Any]], marks: tuple[float, float, float]) -> None:
-    fields = ["t_sec", "phase", "ok_ops", "fail_ops", "avg_latency_ms", "p95_latency_ms",
+    fields = ["t_sec", "phase", "sample_ops", "ok_ops", "fail_ops", "avg_latency_ms", "p95_latency_ms",
               "alive_nodes", "dead_nodes", "replicas_verified", "replicas_copying"]
     with (out / f"e9_run{rep}_timeseries.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
-        writer.writerows({k: r.get(k, "") for k in fields} for r in series)
+        writer.writerows({**{k: r.get(k, "") for k in fields}, "sample_ops": r.get("ok_ops", 0) + r.get("fail_ops", 0)} for r in series)
     if docker_rows:
         cols = sorted({k for r in docker_rows for k in r})
         with (out / f"e9_run{rep}_docker_stats.csv").open("w", newline="", encoding="utf-8") as handle:
@@ -402,12 +406,12 @@ def save_timeseries(out: Path, rep: int, series: list[dict[str, Any]], docker_ro
         return
     t = [r["t_sec"] for r in series]
     fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(9, 8), sharex=True)
-    ax1.plot(t, [r["ok_ops"] for r in series], label="leituras OK/s")
-    ax1.plot(t, [r["fail_ops"] for r in series], label="falhas/s", color="tab:red")
+    ax1.plot(t, [r["ok_ops"] if r["ok_ops"] + r["fail_ops"] else float("nan") for r in series], label="leituras OK/s")
+    ax1.plot(t, [r["fail_ops"] if r["ok_ops"] + r["fail_ops"] else float("nan") for r in series], label="falhas/s", color="tab:red")
     ax1.set_ylabel("ops/s")
     ax1.legend(loc="upper right")
-    ax2.plot(t, [r["p95_latency_ms"] for r in series], color="tab:purple", label="P95")
-    ax2.plot(t, [r["avg_latency_ms"] for r in series], color="tab:gray", label="média")
+    ax2.plot(t, [r["p95_latency_ms"] if r["ok_ops"] else float("nan") for r in series], color="tab:purple", label="P95")
+    ax2.plot(t, [r["avg_latency_ms"] if r["ok_ops"] else float("nan") for r in series], color="tab:gray", label="média")
     ax2.set_ylabel("latência (ms)")
     ax2.legend(loc="upper right")
     ax3.plot([r["t_sec"] for r in series if r["replicas_verified"] != ""],
@@ -428,10 +432,25 @@ def save_timeseries(out: Path, rep: int, series: list[dict[str, Any]], docker_ro
     plt.close(fig)
 
 
+def save_event_samples(out: Path, rep: int, events: list[tuple[float, bool, float]]) -> None:
+    """Persist post-warmup read observations before one-second aggregation."""
+    with (out / f"e9_run{rep}_events.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["t_sec", "ok", "latency_ms"])
+        writer.writeheader()
+        writer.writerows(
+            {"t_sec": round(t, 6), "ok": ok, "latency_ms": round(latency, 3)}
+            for t, ok, latency in sorted(events, key=lambda event: event[0])
+        )
+
+
 # --------------------------------------------------------------------------------------
 # Resumo e artefatos
 # --------------------------------------------------------------------------------------
 def fmt(stat: dict[str, Any]) -> str:
+    if stat.get("n", 0) == 0:
+        return "N/D (sem amostras)"
+    if stat.get("n", 0) < 3:
+        return f"N/D (apenas {stat['n']} amostra(s); mínimo 3)"
     return f"{stat['mean']:.3f} ± {stat['ci95_margin']:.3f}"
 
 
@@ -445,7 +464,7 @@ def summarize(rows: list[dict[str, Any]], group_keys: tuple[str, ...], metrics: 
         entry["runs"] = len(items)
         entry["integrity_all_passed"] = all(i.get("integrity_ok", False) for i in items)
         for m in metrics:
-            entry[m] = fts.summarize_ic95([float(i[m]) for i in items if m in i])
+            entry[m] = fts.summarize_ic95([float(i[m]) for i in items if i.get(m) is not None])
         out.append(entry)
     return out
 
@@ -460,7 +479,8 @@ def save_all(out: Path, e7: list[dict[str, Any]], e9: list[dict[str, Any]]) -> N
     md: list[str] = []
     if e7:
         (out / "e7_raw_runs.json").write_text(json.dumps(e7, indent=2, ensure_ascii=False), encoding="utf-8")
-        s7 = summarize(e7, ("size_gb", "max_concurrent_replications"), E7_METRICS)
+        measured_e7 = [r for r in e7 if not r.get("warmup_discarded", False)]
+        s7 = summarize(measured_e7, ("size_gb", "max_concurrent_replications"), E7_METRICS)
         (out / "e7_summary_ic95.json").write_text(json.dumps(s7, indent=2, ensure_ascii=False), encoding="utf-8")
         md += ["# E7 - Recuperação em escala (média ± IC 95%)", "",
                "| Dados (GB) | max_concurrent_replications | Reps | Integridade | Detecção (s) | Re-replicação (s) | Recuperação total (s) | Vazão (MB/s) |",
@@ -470,7 +490,7 @@ def save_all(out: Path, e7: list[dict[str, Any]], e9: list[dict[str, Any]]) -> N
                       f"{'OK' if e['integrity_all_passed'] else 'FALHA'} | {fmt(e['detection_time_sec'])} | "
                       f"{fmt(e['rereplication_time_sec'])} | {fmt(e['recovery_time_sec'])} | "
                       f"{fmt(e['recovery_throughput_mb_per_sec'])} |")
-        md.append("")
+        md += ["", "**Protocolo:** resultados preliminares; as rodadas registradas não descartaram uma execução de aquecimento. O script atualizado registra uma execução de aquecimento por valor de concorrência e a exclui das médias.", ""]
     if e9:
         slim = [{k: v for k, v in r.items() if k != "phases"} for r in e9]
         (out / "e9_raw_runs.json").write_text(json.dumps(e9, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -488,6 +508,9 @@ def save_all(out: Path, e7: list[dict[str, Any]], e9: list[dict[str, Any]]) -> N
             "p95_normal_ms": "Latência P95 normal (ms)", "p95_rereplication_ms": "Latência P95 durante re-replicação (ms)",
         }
         md += [f"| {labels[m]} | {fmt(e[m])} |" for m in E9_METRICS]
+        incomplete = sum(1 for r in e9 if not r.get("load_observed_all_failure_phases", True))
+        if incomplete:
+            md += ["", f"**Cobertura:** {incomplete} de {len(e9)} repetições não tiveram operações observadas em todas as fases de falha e re-replicação. Disponibilidade e métricas da re-replicação aparecem como N/D quando restam menos de 3 amostras válidas."]
         md.append("")
     (out / "summary_e7_e9.md").write_text("\n".join(md), encoding="utf-8")
 
@@ -496,10 +519,13 @@ def print_plan(args: argparse.Namespace) -> None:
     print("Plano de execução (--dry-run):")
     if "e7" in args.experiments:
         total_gb = sum(s * args.replicas for s in args.sizes_gb) * len(args.concurrency) * args.runs
-        print(f"  E7: tamanhos={args.sizes_gb} GB, max_concurrent_replications={args.concurrency}, runs={args.runs}, "
+        total_runs = (len(args.sizes_gb) * args.runs + args.warmup_runs) * len(args.concurrency)
+        total_gb = (sum(s * args.replicas * args.runs for s in args.sizes_gb) +
+                    min(args.sizes_gb) * args.replicas * args.warmup_runs) * len(args.concurrency)
+        print(f"  E7: tamanhos={args.sizes_gb} GB, max_concurrent_replications={args.concurrency}, runs={args.runs} + {args.warmup_runs} warmup(s), "
               f"N={args.replicas}, arquivos de {args.file_mb} MB")
-        print(f"      execuções={len(args.sizes_gb) * len(args.concurrency) * args.runs}; gravação total estimada "
-              f"≈ {total_gb:.1f} GB (cada rodada apaga os dados ao terminar; pico por rodada ≈ "
+        print(f"      execuções={total_runs}; gravação total estimada "
+              f"~ {total_gb:.1f} GB (cada rodada apaga os dados ao terminar; pico por rodada ~ "
               f"{max(args.sizes_gb) * args.replicas:.1f} GB nos volumes)")
     if "e9" in args.experiments:
         print(f"  E9: runs={args.runs}, {args.e9_files} arquivos x {args.e9_file_mb} MB, N={args.replicas}, "
@@ -535,6 +561,13 @@ async def async_main(args: argparse.Namespace) -> None:
                 controller_changed = True
                 async with httpx.AsyncClient(timeout=30.0, trust_env=False) as http:
                     await runner._wait_cluster_healthy(http, expected_alive=5, timeout=180.0)
+                for warmup_idx in range(1, args.warmup_runs + 1):
+                    warmup_size = min(args.sizes_gb)
+                    print(f"[E7] aquecimento | {warmup_size} GB | max_concurrent={k} | rodada {warmup_idx}/{args.warmup_runs} (descartada)")
+                    warmup_row = await run_e7(runner, args, files, warmup_size, k, -warmup_idx)
+                    warmup_row["warmup_discarded"] = True
+                    e7_rows.append(warmup_row)
+                    save_all(out, e7_rows, e9_rows)
                 for size in args.sizes_gb:
                     for rep in range(1, args.runs + 1):
                         print(f"[E7] {size} GB | max_concurrent={k} | repetição {rep}/{args.runs}")
@@ -581,9 +614,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--concurrency", nargs="+", type=int, default=[1, 2, 4, 8], help="E7: valores de max_concurrent_replications.")
     p.add_argument("--file-mb", type=int, default=64, help="E7: tamanho de cada arquivo (MB).")
     p.add_argument("--e7-timeout", type=float, default=1800.0, help="E7: timeout por etapa (s).")
+    p.add_argument("--warmup-runs", type=int, default=1, help="E7: execuções de aquecimento por valor de concorrência, excluídas do resumo.")
     p.add_argument("--e9-files", type=int, default=8)
     p.add_argument("--e9-file-mb", type=int, default=16)
     p.add_argument("--e9-readers", type=int, default=2, help="E9: leitores concorrentes da carga contínua.")
+    p.add_argument("--e9-read-timeout", type=float, default=5.0, help="E9: limite por leitura para manter a amostragem responsiva sob falha.")
     p.add_argument("--e9-warmup-sec", type=float, default=5.0, help="E9: carga inicial descartada antes das medições.")
     p.add_argument("--e9-baseline-sec", type=float, default=20.0, help="E9: duração medida da fase normal após warmup.")
     p.add_argument("--e9-post-sec", type=float, default=15.0, help="E9: duração observada após a recuperação.")

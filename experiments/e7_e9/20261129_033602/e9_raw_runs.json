@@ -364,30 +364,33 @@
         "ops": 0,
         "ok_ops": 0,
         "fail_ops": 0,
-        "availability_pct": 100.0,
-        "throughput_ops_per_sec": 0.0,
-        "avg_latency_ms": 0.0,
-        "p95_latency_ms": 0.0
+        "availability_pct": null,
+        "throughput_ops_per_sec": null,
+        "avg_latency_ms": null,
+        "p95_latency_ms": null
       },
       "recovered": {
         "duration_sec": 25.585,
         "ops": 0,
         "ok_ops": 0,
         "fail_ops": 0,
-        "availability_pct": 100.0,
-        "throughput_ops_per_sec": 0.0,
-        "avg_latency_ms": 0.0,
-        "p95_latency_ms": 0.0
+        "availability_pct": null,
+        "throughput_ops_per_sec": null,
+        "avg_latency_ms": null,
+        "p95_latency_ms": null
       }
     },
-    "availability_during_failure_pct": 100.0,
-    "throughput_normal_ops_s": 5.1,
-    "p95_normal_ms": 501.39,
-    "p95_rereplication_ms": 0.0,
-    "throughput_rereplication_ops_s": 0.0,
+    "availability_during_failure_pct": null,
+    "throughput_normal_ops_s": null,
+    "p95_normal_ms": null,
+    "p95_rereplication_ms": null,
+    "throughput_rereplication_ops_s": null,
     "files_verified": 8,
     "files_corrupted": 0,
-    "integrity_ok": true
+    "integrity_ok": true,
+    "load_observed_all_failure_phases": false,
+    "phase_metrics_valid": false,
+    "measurement_quality_note": "Preliminary run: event timestamps were not rebased after the discarded warmup; the recorded fault timestamp preceded a resource capture and the stop request. Phase availability/throughput/latency metrics are not valid for inference."
   },
   {
     "experiment": "E9",
@@ -754,30 +757,33 @@
         "ops": 0,
         "ok_ops": 0,
         "fail_ops": 0,
-        "availability_pct": 100.0,
-        "throughput_ops_per_sec": 0.0,
-        "avg_latency_ms": 0.0,
-        "p95_latency_ms": 0.0
+        "availability_pct": null,
+        "throughput_ops_per_sec": null,
+        "avg_latency_ms": null,
+        "p95_latency_ms": null
       },
       "recovered": {
         "duration_sec": 75.055,
         "ops": 0,
         "ok_ops": 0,
         "fail_ops": 0,
-        "availability_pct": 100.0,
-        "throughput_ops_per_sec": 0.0,
-        "avg_latency_ms": 0.0,
-        "p95_latency_ms": 0.0
+        "availability_pct": null,
+        "throughput_ops_per_sec": null,
+        "avg_latency_ms": null,
+        "p95_latency_ms": null
       }
     },
-    "availability_during_failure_pct": 100.0,
-    "throughput_normal_ops_s": 5.699,
-    "p95_normal_ms": 452.59,
-    "p95_rereplication_ms": 0.0,
-    "throughput_rereplication_ops_s": 0.0,
+    "availability_during_failure_pct": null,
+    "throughput_normal_ops_s": null,
+    "p95_normal_ms": null,
+    "p95_rereplication_ms": null,
+    "throughput_rereplication_ops_s": null,
     "files_verified": 8,
     "files_corrupted": 0,
-    "integrity_ok": true
+    "integrity_ok": true,
+    "load_observed_all_failure_phases": false,
+    "phase_metrics_valid": false,
+    "measurement_quality_note": "Preliminary run: event timestamps were not rebased after the discarded warmup; the recorded fault timestamp preceded a resource capture and the stop request. Phase availability/throughput/latency metrics are not valid for inference."
   },
   {
     "experiment": "E9",
@@ -1160,13 +1166,16 @@
         "p95_latency_ms": 2143.63
       }
     },
-    "availability_during_failure_pct": 100.0,
-    "throughput_normal_ops_s": 6.65,
-    "p95_normal_ms": 302.42,
-    "p95_rereplication_ms": 2153.31,
-    "throughput_rereplication_ops_s": 2.95,
+    "availability_during_failure_pct": null,
+    "throughput_normal_ops_s": null,
+    "p95_normal_ms": null,
+    "p95_rereplication_ms": null,
+    "throughput_rereplication_ops_s": null,
     "files_verified": 8,
     "files_corrupted": 0,
-    "integrity_ok": true
+    "integrity_ok": true,
+    "load_observed_all_failure_phases": false,
+    "phase_metrics_valid": false,
+    "measurement_quality_note": "Preliminary run: event timestamps were not rebased after the discarded warmup; the recorded fault timestamp preceded a resource capture and the stop request. Phase availability/throughput/latency metrics are not valid for inference."
   }
 ]

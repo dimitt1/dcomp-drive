@@ -13,6 +13,12 @@ from typing import Any
 PHASES = ("normal", "failure", "re_replication", "recovered")
 
 
+def measured_time(t: float, warmup_sec: float) -> float | None:
+    """Return elapsed time after warmup, or None for a sample to discard."""
+    measured = t - warmup_sec
+    return round(measured, 6) if measured >= 0 else None
+
+
 def percentile(values: list[float], pct: float) -> float:
     """Percentil por posição (método do vizinho mais próximo, mesmo critério do LoadStats)."""
     if not values:
@@ -80,7 +86,7 @@ def label_phases(rows: list[dict[str, Any]], fault_t: float | None, detect_t: fl
     return rows
 
 
-def phase_stats(events: list[tuple[float, bool, float]], fault_t: float | None, detect_t: float | None, recovered_t: float | None, end_t: float) -> dict[str, dict[str, float]]:
+def phase_stats(events: list[tuple[float, bool, float]], fault_t: float | None, detect_t: float | None, recovered_t: float | None, end_t: float) -> dict[str, dict[str, float | None]]:
     """Disponibilidade, vazão (ops/s) e latência por fase, a partir dos eventos brutos."""
     bounds = {
         "normal": (0.0, fault_t if fault_t is not None else end_t),
@@ -101,9 +107,9 @@ def phase_stats(events: list[tuple[float, bool, float]], fault_t: float | None, 
             "ops": total,
             "ok_ops": len(ok_lats),
             "fail_ops": total - len(ok_lats),
-            "availability_pct": round(100.0 * len(ok_lats) / total, 3) if total else 100.0,
-            "throughput_ops_per_sec": round(len(ok_lats) / duration, 3),
-            "avg_latency_ms": round(statistics.fmean(ok_lats), 2) if ok_lats else 0.0,
-            "p95_latency_ms": round(percentile(ok_lats, 95), 2) if ok_lats else 0.0,
+            "availability_pct": round(100.0 * len(ok_lats) / total, 3) if total else None,
+            "throughput_ops_per_sec": round(len(ok_lats) / duration, 3) if total else None,
+            "avg_latency_ms": round(statistics.fmean(ok_lats), 2) if ok_lats else None,
+            "p95_latency_ms": round(percentile(ok_lats, 95), 2) if ok_lats else None,
         }
     return result

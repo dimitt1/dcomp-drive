@@ -56,8 +56,6 @@
 \end{center}
 \noindent\rule{\textwidth}{0.8pt}
 
-\TODO{conferir os títulos e a ordem das 7 seções com a pág.~8 do PDF da disciplina; os títulos abaixo são provisórios}
-
 % =====================================================================
 \section{Visão Geral e Alterações desde a Parte 1}
 % =====================================================================
@@ -66,8 +64,8 @@ Resumo do que mudou no sistema desde a Parte 1 e do que foi avaliado nesta parte
 \subsection{Ajuste pré-tag do Storage Node}
 \begin{itemize}
     \item O cliente HTTP de replicação nó-a-nó (\texttt{httpx.AsyncClient}) deixou de usar \texttt{timeout=20.0} fixo e passou a usar \texttt{settings.replication\_timeout\_sec} (120\,s no \texttt{config.yaml}).
-    \item Foram adicionados logs estruturados em JSON nas rotas de blocos: \texttt{block\_put}, \texttt{block\_get}, \texttt{block\_delete}, \texttt{block\_put\_rejected}, \texttt{replication\_started}, \texttt{replication\_completed} (com \texttt{throughput\_mb\_s}) e \texttt{replication\_failed}, com \texttt{node\_id}, \texttt{block\_id}, \texttt{disk\_id}, \texttt{size\_bytes} e \texttt{duration\_ms}.
-    \item Correção de teste: os fakes de \texttt{\_replicate\_corrupted\_block\_background} em \texttt{tests/test\_controller\_metadata.py} passaram a aceitar o parâmetro \texttt{block\_size\_bytes}.
+    \item Os logs JSON estruturados registram PUT/GET/DELETE de blocos, rejeições de escrita e início, sucesso ou falha da replicação. Incluem identificadores dos blocos, discos e nós, tamanho e duração.
+    \item Correção de teste: os fakes de replicação em segundo plano em \texttt{tests/test\_controller\_metadata.py} passaram a aceitar o parâmetro \texttt{block\_size\_bytes}.
     \item Essas alterações entraram na \texttt{main} antes da tag \texttt{v1.0-parte1-freeze}, portanto fazem parte da versão congelada e não são correções pós-tag.
 \end{itemize}
 
@@ -75,18 +73,57 @@ Resumo do que mudou no sistema desde a Parte 1 e do que foi avaliado nesta parte
 \section{Metodologia Experimental}
 % =====================================================================
 \begin{itemize}
-    \item \textbf{Ambiente:} cluster do \texttt{docker-compose.yml} (1 controlador, 5 nós de armazenamento, PostgreSQL 16) em uma única máquina, com 7,66\,GiB de memória visíveis ao Docker. \TODO{CPU, disco, SO e versão do Docker}
-    \item \textbf{Repetições e estatística:} 3 repetições por configuração (mínimo do plano), descartando o \textit{warmup}; resultados como média $\pm$ IC 95\% (distribuição $t$ de Student, 2 graus de liberdade). Com $n=3$ os intervalos são largos.
-    \item \textbf{Coleta:} \texttt{docker stats} capturado antes da falha e durante o experimento, dados brutos em JSON e CSV em \texttt{experiments/e7\_e9/20261129\_033602/}.
+    \item \textbf{Ambiente:} cluster do \texttt{docker-compose.yml} (1 controlador, 5 nós de armazenamento, PostgreSQL 16) em uma única máquina. No ambiente consolidado em \texttt{results/baseline/baseline.md}: SO \texttt{Windows-11-10.0.26300-SP0}, CPU \texttt{AMD64} (12 threads), 7,71\,GB de RAM, Python 3.13.3, Docker \texttt{29.7.2} e Docker Compose \texttt{v5.3.1} (7,66\,GiB visíveis ao Docker nas coletas de E7/E9).
+    \item \textbf{Repetições e estatística:} os artefatos atuais têm 3 rodadas por configuração e média $\pm$ IC 95\% ($t$ de Student, 2 graus de liberdade). No E9, 5\,s iniciais foram descartados. No E7, nenhuma rodada de aquecimento foi descartada; esses números são preliminares e o script agora inclui uma rodada extra descartada por concorrência. Com $n=3$ os intervalos são largos.
+    \item \textbf{Coleta:} \texttt{docker stats} e \texttt{docker top} estão nos artefatos. A captura de \texttt{iostat} foi tentada, mas o utilitário não estava instalado no host. Dados brutos em \texttt{experiments/e7\_e9/20261129\_033602/}.
     \item \textbf{Script:} \texttt{scripts/experiments\_e7\_e9.py} (funções puras de série temporal em \texttt{scripts/timeseries\_utils.py}, testadas em \texttt{tests/test\_timeseries\_utils.py}).
     \item \textbf{Integridade:} ao fim de cada repetição os arquivos foram relidos e conferidos; todas as repetições de E7 e E9 terminaram com integridade OK.
-    \item \textbf{Reduções de escopo:} no E7, os tamanhos foram reduzidos de 1, 5 e 10\,GB para 0,25, 0,5 e 1\,GB por limite de espaço em disco, com arquivos de 64\,MB e $N=3$ réplicas. O número de repetições foi o mínimo do plano (3). \TODO{se houve outras reduções, registrar aqui}
+    \item \textbf{Reduções de escopo:} no E7, os tamanhos foram reduzidos de 1, 5 e 10\,GB para 0,25, 0,5 e 1\,GB por limite de espaço em disco, com arquivos de 64\,MB e $N=3$ réplicas. Foram feitas 3 rodadas registradas por configuração; sem rodada de aquecimento descartada, os resultados são preliminares.
 \end{itemize}
 
 % =====================================================================
 \section{Resultados dos Experimentos E1--E6 e E8}
 % =====================================================================
-\TODO{reunir os resultados dos colegas (tabela de média $\pm$ IC 95\% e gráfico por experimento)}
+Os dados disponíveis para esta consolidação cobrem E3, E5 e E6. Os valores abaixo são médias $\pm$ margem do IC bilateral de 95\% com $t$ de Student, três repetições e um aquecimento descartado por condição; a fonte detalhada é \texttt{experiments/e3\_e6/README.md}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{l Y Y Y}
+\toprule
+\textbf{Exp.} & \textbf{Configuração} & \textbf{Escrita (MiB/s)} & \textbf{Leitura (MiB/s)} \\
+\midrule
+E3 & 32\,KiB, $N=2$ & $0{,}15 \pm 0{,}09$ & $0{,}29 \pm 0{,}20$ \\
+E3 & 4\,MiB, $N=2$ & $9{,}00 \pm 10{,}70$ & $13{,}77 \pm 13{,}47$ \\
+E3 & 100\,MiB, $N=2$ & $17{,}23 \pm 8{,}58$ & $18{,}58 \pm 13{,}88$ \\
+\midrule
+E5 & 4\,MiB, $N=1$ & $13{,}68 \pm 8{,}63$ & $16{,}11 \pm 5{,}77$ \\
+E5 & 4\,MiB, $N=2$ & $11{,}35 \pm 1{,}91$ & $15{,}25 \pm 9{,}19$ \\
+E5 & 4\,MiB, $N=3$ & $5{,}33 \pm 6{,}23$ & $13{,}75 \pm 11{,}10$ \\
+E5 & 4\,MiB, $N=4$ & $4{,}45 \pm 6{,}31$ & $11{,}19 \pm 11{,}66$ \\
+\midrule
+E6 & 10\,MiB, $N=2$, sem AES & $13{,}55 \pm 3{,}34$ & $13{,}35 \pm 19{,}31$ \\
+E6 & 10\,MiB, $N=2$, com AES-GCM & $10{,}51 \pm 2{,}80$ & $18{,}08 \pm 5{,}55$ \\
+\bottomrule
+\end{tabularx}
+\caption{Resultados disponíveis de E3, E5 e E6.}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figuras/e3_e5_e6_vazao.png}
+\caption{E3, E5 e E6: vazões médias com margens do IC 95\%, a partir dos resultados disponíveis.}
+\end{figure}
+
+No E6, a perda pareada de vazão local do hash foi de $26{,}43\% \pm 29{,}23$ pontos percentuais; a perda adicional associada ao AES-GCM foi de $25{,}53\% \pm 11{,}69$ pontos percentuais. A média de CPU do cliente no preparo passou de $0{,}052$ para $0{,}078$\,s por arquivo. Os intervalos largos limitam a comparação entre configurações.
+
+\subsection{Testes Funcionais (RF1--RF12)}
+Todos os 12 requisitos funcionais (RF1--RF12) foram verificados e aprovados segundo a matriz registrada em \texttt{experiments/funcionais/funcionais.md} (evidências JUnit em \texttt{funcionais.xml}), cobrindo árvore de diretórios e movimentação (RF1), arquivos multibloco e remoção física (RF2), posicionamento sem repetição com quórum (RF3), integridade \texttt{SHA-256} com \textit{scrubbing} (RF4), detecção \texttt{SUSPECT}/\texttt{DEAD} e fila priorizada (RF5), reconciliação de nó retornado (RF6), drenagem planejada (RF7), expiração de \textit{leases} (RF8), sigilo da chave \texttt{AES-GCM} (RF9), persistência no PostgreSQL (RF10), métricas em \texttt{/metrics} (RF11) e logs estruturados na CLI (RF12).
+
+\input{../results/experiments_e1_e2_e8/secao_e1_e2_e8.tex}
+
+\textbf{Pendência conhecida (E4).} Conforme registrado em \texttt{experiments/e3\_e6/README.md}, a tentativa inicial do E4 teve falha no download da primeira amostra após reinício e as medições em 1.000, 10.000 e 100.000 arquivos com o roteiro corrigido seguem pendentes.
 
 % =====================================================================
 \section{E7 --- Recuperação em Escala}
@@ -114,26 +151,32 @@ Resumo do que mudou no sistema desde a Parte 1 e do que foi avaliado nesta parte
 1    & 8 & 3 & $15{,}6 \pm 8{,}2$  & $127{,}7 \pm 20{,}5$   & $6{,}22 \pm 0{,}16$ \\
 \bottomrule
 \end{tabularx}
-\caption{E7: média $\pm$ IC 95\% (3 repetições). Fonte: \texttt{summary\_e7\_e9.md}.}
+\caption{E7 preliminar: média $\pm$ IC 95\% das 3 rodadas registradas, sem descarte de aquecimento. Fonte: \texttt{summary\_e7\_e9.md}.}
 \end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{figuras/e7_vazao_concorrencia.png}
+\caption{E7 preliminar: vazão de recuperação por concorrência e tamanho do conjunto.}
+\end{figure}
 
 \textbf{Análise.}
 \begin{itemize}
     \item \textbf{Efeito da concorrência.} A vazão de recuperação é praticamente proporcional a \texttt{max\_concurrent\_replications}: cerca de 0,79\,MB/s com $k=1$, 3,2\,MB/s com $k=4$ (4,0$\times$) e 6,2--6,4\,MB/s com $k=8$ (7,9$\times$). Em 1\,GB, o tempo de re-replicação cai de 1003\,s ($k=1$) para 231\,s ($k=4$) e 128\,s ($k=8$).
     \item \textbf{Efeito do tamanho.} A vazão quase não depende do volume (para $k=1$, de 0,796 a 0,790\,MB/s), portanto o tempo de re-replicação cresce de forma aproximadamente linear com os dados: 300, 519 e 1004\,s para 0,25, 0,5 e 1\,GB com $k=1$.
-    \item \textbf{Gargalo.} O escalonamento linear com $k$ indica que o fator limitante é o número de replicações simultâneas permitido pelo controlador, e não a rede ou o disco do ambiente. Esta é uma hipótese: \TODO{confirmar com o \texttt{docker stats} capturado durante a re-replicação (CPU e I/O dos nós) e verificar se $k=8$ ainda não satura a máquina}
+    \item \textbf{Gargalo.} A vazão medida escala quase linearmente até $k=8$ ($7{,}9\times$ sobre $k=1$). Nas capturas instantâneas de \texttt{docker stats} registradas em \texttt{e7\_raw\_runs.json} (9 rodadas por concorrência), a CPU média por contêiner manteve-se abaixo de $1\%$ ($0{,}78\%$ em $k=1$, $0{,}59\%$ em $k=4$ e $0{,}78\%$ em $k=8$, com picos instantâneos de $39{,}23\%$, $6{,}02\%$ e $20{,}10\%$), não indicando saturação de CPU em $k=8$ — embora amostragens pontuais sem \texttt{iostat} no host não descartem picos curtos de I/O em disco.
     \item \textbf{Detecção.} O tempo de detecção ficou entre 12 e 17\,s em todas as configurações, sem relação com o volume nem com $k$, o que é coerente com \texttt{suspect\_timeout\_sec} (10\,s) e \texttt{heartbeat\_timeout\_sec} (15\,s). Os intervalos de até $\pm 8$\,s refletem a granularidade do monitor e o $n=3$.
 \end{itemize}
 
 % =====================================================================
 \section{E9 --- Desempenho sob Falha}
 % =====================================================================
-\textbf{Procedimento.} Carga contínua de leitura (2 leitores) sobre 8 arquivos de 16\,MB com $N=3$, com fases \textit{normal} $\rightarrow$ \textit{falha} $\rightarrow$ \textit{detecção} $\rightarrow$ \textit{re-replicação} $\rightarrow$ \textit{recuperado}. Linha de base de 20\,s, pós-recuperação de 15\,s e \textit{warmup} de 5\,s descartado. Na repetição 1, o nó \texttt{node-1} foi derrubado em \texttt{2026-11-29T11:23:19Z} (UTC), isto é, 08:23:19 no horário de Brasília/Fortaleza.
+\textbf{Procedimento.} Carga contínua de leitura (2 leitores) sobre 8 arquivos de 16\,MB com $N=3$, nas fases \textit{normal}, \textit{falha}, \textit{detecção}, \textit{re-replicação} e \textit{recuperado}. Linha de base de 20\,s, pós-recuperação de 15\,s e \textit{warmup} configurado em 5\,s. Na repetição 1, o timestamp registrado antes de solicitar a parada de \texttt{node-1} foi \texttt{2026-11-29T11:23:19.620886+00:00} (UTC). Como uma captura de recursos ocorreu entre esse timestamp e a parada, ele não representa o instante exato em que o nó parou. As medições de carga são preliminares: o CSV não tem amostras durante parte da re-replicação e o script foi corrigido para alinhar o relógio após o \textit{warmup} e limitar cada leitura.
 
 \begin{figure}[!htbp]
 \centering
-\IfFileExists{figuras/e9_serie_temporal.png}{\includegraphics[width=0.9\textwidth]{figuras/e9_serie_temporal.png}}{\TODO{copiar \texttt{e9\_run1\_timeseries.png} para \texttt{docs/figuras/e9\_serie\_temporal.png}}}
-\caption{E9: série temporal da repetição 1, com as fases e a marca do instante da falha.}
+\includegraphics[width=0.9\textwidth]{figuras/e9_serie_temporal.png}
+\caption{E9 preliminar, repetição 1. Após cerca de 24\,s não há leituras registradas; lacunas indicam ausência de amostras, não vazão zero.}
 \end{figure}
 
 \begin{table}[!htbp]
@@ -148,44 +191,57 @@ Tempo de detecção (s) & $18{,}7 \pm 5{,}8$ \\
 Tempo de re-replicação (s) & $36{,}1 \pm 13{,}1$ \\
 Tempo de recuperação total (s) & $54{,}7 \pm 14{,}4$ \\
 Vazão de recuperação (MB/s) & $3{,}21 \pm 1{,}11$ \\
-Disponibilidade durante falha e re-replicação (\%) & $100{,}0 \pm 0{,}0$ \\
-Vazão de leitura normal (ops/s) & $5{,}82 \pm 1{,}94$ \\
-Vazão de leitura durante a re-replicação (ops/s) & $0{,}98 \pm 4{,}23$ \\
-Latência P95 normal (ms) & $418{,}8 \pm 257{,}6$ \\
-Latência P95 durante a re-replicação (ms) & $717{,}8 \pm 3088{,}6$ \\
+Disponibilidade durante falha e re-replicação (\%) & N/D: cobertura incompleta e relógio desalinhado \\
+Vazão de leitura normal (ops/s) & N/D: relógio das amostras não rebased \\
+Vazão de leitura durante a re-replicação (ops/s) & N/D: cobertura incompleta \\
+Latência P95 normal (ms) & N/D: relógio das amostras não rebased \\
+Latência P95 durante a re-replicação (ms) & N/D: cobertura incompleta \\
 \bottomrule
 \end{tabularx}
-\caption{E9: resumo das repetições. Fonte: \texttt{summary\_e7\_e9.md}.}
+\caption{E9 preliminar: tempos das 3 rodadas registradas; métricas de carga N/D quando faltam amostras. Fonte: \texttt{summary\_e7\_e9.md}.}
 \end{table}
 
 \textbf{Análise.}
 \begin{itemize}
-    \item \textbf{Disponibilidade.} Nenhuma leitura falhou durante a falha e a re-replicação (100\%), e os arquivos foram lidos com integridade OK nas 3 repetições. Isso confirma que, com $N=3$, a perda de um nó não interrompe o serviço.
-    \item \textbf{Tempos.} A recuperação total levou cerca de 55\,s, dos quais 19\,s de detecção e 36\,s de re-replicação de 128\,MB. A vazão de recuperação (3,2\,MB/s) é compatível com a medida no E7 para $k=4$, o que sugere que o controlador usava essa concorrência nesta execução. \TODO{confirmar o valor de \texttt{max\_concurrent\_replications} usado no E9}
-    \item \textbf{Desempenho de leitura.} A vazão de leitura caiu e a latência P95 subiu durante a re-replicação (de 5,8 para 1,0\,ops/s e de 419 para 718\,ms em média), mas os intervalos de confiança durante a re-replicação são muito largos (por exemplo, $0{,}98 \pm 4{,}23$\,ops/s), então com 3 repetições não é possível afirmar a magnitude da degradação. Para concluir, seriam necessárias mais repetições (5 ou mais).
+    \item \textbf{Disponibilidade.} A disponibilidade na janela completa não pode ser afirmada: as duas primeiras repetições não registraram leituras durante a re-replicação (0 operações), embora tenham registrado 23 e 27 operações na fase anterior. O valor 100\% que constava no resumo antigo foi produzido pela regra que tratava ausência de amostras como sucesso; foi removido desta análise. Além disso, o desalinhamento do relógio invalida as métricas por fase nas três rodadas. A integridade final dos arquivos foi aprovada nas 3 rodadas.
+    \item \textbf{Tempos.} As rodadas registradas tiveram recuperação média de cerca de 55\,s, com 19\,s até detecção e 36\,s de re-replicação estimada de 128\,MB. Esses números são preliminares: o protocolo de coleta foi corrigido para evitar que a captura de recursos atrase o instante da falha e para impor limite por leitura. O E9 deve ser repetido com o Docker ativo.
+    \item \textbf{Desempenho de leitura.} As métricas por fase não podem ser usadas: os tempos das amostras do artefato antigo não foram reajustados após o \textit{warmup}, e faltam observações durante parte da re-replicação. O script atualizado marca essas métricas como N/D em vez de inferir sucesso ou vazão a partir de uma série vazia.
 \end{itemize}
 
 % =====================================================================
 \section{Análise Crítica e Limitações}
 % =====================================================================
 \begin{itemize}
-    \item Todos os contêineres rodam na mesma máquina e compartilham CPU, memória e disco; por isso as vazões absolutas não representam um cluster real, e a rede entre nós não é um fator limitante.
+    \item Todos os contêineres rodam na mesma máquina e compartilham CPU, memória e disco; por isso as vazões absolutas não representam um cluster real. A rede entre nós também é local.
     \item O controlador é único, o que mantém um ponto único de falha; os experimentos derrubam apenas nós de armazenamento.
     \item O E7 foi executado com volumes 4 a 10 vezes menores que o planejado (até 1\,GB, e não 10\,GB). A tendência linear sugere que os resultados se estendem a volumes maiores, mas isso não foi medido.
-    \item Com 3 repetições, vários intervalos de confiança são largos, principalmente no E9 durante a re-replicação.
-    \item \TODO{comparar com o esperado pela arquitetura da Parte 1 e incluir observações sobre os experimentos dos colegas}
+    \item Com 3 repetições, vários intervalos de confiança são largos. Os resultados atuais de E7/E9 são preliminares e precisam de nova execução com o protocolo corrigido.
+    \item \textbf{Aderência à arquitetura da Parte 1:} os resultados confirmam os compromissos previstos no projeto. Em \textbf{E1}, aumentar o cluster de 3 para 12 nós na mesma máquina reduziu a vazão ($5{,}34$ para $1{,}55$\,MB/s; \textit{speedup} $0{,}29\times$) pela contenção compartilhada de disco, CPU e rede local. Em \textbf{E2}, a vazão agregada atingiu o máximo com 8 clientes simultâneos ($4{,}37 \pm 1{,}94$\,MB/s), saturando entre 8 e 16 clientes com salto da latência P95 de $6{,}66$\,s para $21{,}05$\,s (16 clientes) e $32{,}68$\,s (32 clientes), mantendo 0 erros. Em \textbf{E5}, elevar $N$ de 1 para 4 reduziu a vazão de escrita ($13{,}68$ para $4{,}45$\,MiB/s) pelo custo linear das réplicas, enquanto a leitura se manteve entre $16{,}11$ e $11{,}19$\,MiB/s. Em \textbf{E6}, a verificação de \texttt{SHA-256} e a cifra \texttt{AES-256-GCM} no cliente tiveram impacto mensurável no preparo local ($26{,}43\%$ e $25{,}53\%$ de perda pareada), mantendo as chaves isoladas do plano de controle e dos nós. Em \textbf{E7} e \textbf{E8}, os tempos de detecção ($12$--$18$\,s) e de descoberta de novo nó ($14{,}84 \pm 32{,}61$\,s) mostraram-se coerentes com os intervalos configurados de \textit{heartbeat} e \textit{timeout}.
 \end{itemize}
 
 % =====================================================================
 \section{Conclusão, Divisão de Tarefas e Reprodutibilidade}
 % =====================================================================
-\TODO{conclusão e contribuição de cada integrante na Parte 2}
+O conjunto de testes funcionais (RF1--RF12 aprovados) e os experimentos executados (Baseline, E1, E2, E3, E5, E6, E7, E8 e E9 preliminar) validam o comportamento do DComp Drive quanto à separação entre plano de controle e plano de dados, replicação por quórum, sigilo criptográfico no cliente e recuperação automática por re-replicação. Permanecem como trabalhos pendentes de complementação experimental a execução em escala completa do E4 (1k--100k arquivos) e a re-execução do E9 com o protocolo atualizado de timeout por leitura em cluster Docker ativo.
+
+\textbf{Divisão de tarefas na Parte 2:}
+\begin{itemize}
+    \item \textbf{Dimitri:} endurecimento do plano de controle e metadados na transição da Parte 1 (otimização SQL do \texttt{monitor.py}, limpeza de réplicas \texttt{COPYING} órfãs no startup e sobrescrita atômica via \textit{staging}).
+    \item \textbf{Bruno:} métricas de latência, vazão e recuperação em \texttt{GET /metrics}, reconciliação de nós retornados de \texttt{DEAD} sem reinício e automação dos cenários de tolerância a falhas.
+    \item \textbf{Caio:} congelamento da tag, medições de Baseline e execução/análise com IC 95\% dos experimentos E1, E2 e E8 (\texttt{secao\_e1\_e2\_e8.tex} e gráficos).
+    \item \textbf{Péricles:} logs estruturados no cliente (\texttt{src/client/}), geração de massa de dados, matriz de testes funcionais RF1--RF12 e experimentos E3, E5 e E6 (além do roteiro de E4).
+    \item \textbf{João Pedro:} timeout configurável e logs estruturados no \textit{Storage Node} (\texttt{src/storage\_node/main.py}), experimentos E7 e E9 (\texttt{scripts/experiments\_e7\_e9.py}) e consolidação deste Relatório Técnico Parte 2.
+\end{itemize}
 
 \textbf{Como reproduzir:}
 \begin{enumerate}
     \item \texttt{docker compose up -d --build}
-    \item \texttt{py -3.13 scripts/experiments\_e7\_e9.py --experiments e7 e9 --sizes-gb 0.25 0.5 1 --concurrency 1 4 8 --runs 3 --dry-run} (plano e estimativa de disco)
-    \item \texttt{py -3.13 scripts/experiments\_e7\_e9.py --experiments e7 e9 --sizes-gb 0.25 0.5 1 --concurrency 1 4 8 --runs 3}
+    \item Plano: \texttt{py -3.13 scripts/experiments\_e7\_e9.py}\\
+    \texttt{--experiments e7 e9 --sizes-gb 0.25 0.5 1}\\
+    \texttt{--concurrency 1 4 8 --runs 3 --dry-run}
+    \item Execução: \texttt{py -3.13 scripts/experiments\_e7\_e9.py}\\
+    \texttt{--experiments e7 e9 --sizes-gb 0.25 0.5 1}\\
+    \texttt{--concurrency 1 4 8 --runs 3}
     \item Os resultados são gravados em \texttt{experiments/e7\_e9/<timestamp>/} (\texttt{summary\_e7\_e9.md}, JSON bruto, CSV de série temporal e PNG do E9).
 \end{enumerate}
 

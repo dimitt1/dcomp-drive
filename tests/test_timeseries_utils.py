@@ -5,7 +5,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from timeseries_utils import bin_events, label_phases, merge_samples, percentile, phase_at, phase_stats
+from timeseries_utils import bin_events, label_phases, measured_time, merge_samples, percentile, phase_at, phase_stats
+
+
+def test_measured_time_discards_warmup_and_rebases_clock():
+    assert measured_time(4.999999, 5.0) is None
+    assert measured_time(5.0, 5.0) == 0.0
+    assert measured_time(7.25, 5.0) == 2.25
 
 
 def test_phase_at_follows_timeline():
@@ -46,3 +52,11 @@ def test_phase_stats_availability_and_throughput():
     assert stats["failure"]["throughput_ops_per_sec"] == 0.2
     assert stats["recovered"]["ok_ops"] == 1
     assert "re_replication" in stats and stats["re_replication"]["ops"] == 0
+
+
+def test_phase_stats_does_not_treat_missing_events_as_full_availability():
+    stats = phase_stats([], fault_t=1, detect_t=2, recovered_t=3, end_t=4)
+    assert stats["failure"]["ops"] == 0
+    assert stats["failure"]["availability_pct"] is None
+    assert stats["failure"]["throughput_ops_per_sec"] is None
+    assert stats["failure"]["p95_latency_ms"] is None
